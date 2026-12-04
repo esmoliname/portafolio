@@ -47,6 +47,9 @@ export const TRANSLATIONS = {
       soundOffAria: 'Activar sonido mecánico',
       soundOnLabel: 'SFX ON',
       soundOffLabel: 'MUTE',
+      keyLabels: {
+        AI: 'IA'
+      },
       keyDescriptions: {
         JS: 'Lógica interactiva y aplicaciones web modernas.',
         TS: 'Tipado estático escalable para interfaces robustas.',
@@ -247,6 +250,9 @@ export const TRANSLATIONS = {
       soundOffAria: 'Unmute mechanical switch sound',
       soundOnLabel: 'SFX ON',
       soundOffLabel: 'MUTE',
+      keyLabels: {
+        AI: 'AI'
+      },
       keyDescriptions: {
         JS: 'Interactive logic and modern web applications.',
         TS: 'Scalable static typing for resilient interfaces.',

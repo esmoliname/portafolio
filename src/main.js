@@ -188,8 +188,9 @@ const SKILLS = [
   }
 ];
 
-function createKeyTexture(skill, maxAnisotropy) {
+function createKeyTexture(skill, maxAnisotropy, labelOverride) {
   const size = 512;
+  const label = labelOverride || skill.code;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -360,7 +361,7 @@ function createKeyTexture(skill, maxAnisotropy) {
       ctx.closePath();
       ctx.fill();
       ctx.font = '900 72px Inter, system-ui, sans-serif';
-      ctx.fillText('AI', cx, cy + 148);
+      ctx.fillText(label, cx, cy + 148);
       break;
     }
     case 'sql': {
@@ -521,9 +522,9 @@ function createKeyTexture(skill, maxAnisotropy) {
       break;
     }
     default: {
-      const fontSize = skill.code.length >= 4 ? 124 : skill.code.length === 3 ? 148 : 178;
+      const fontSize = label.length >= 4 ? 124 : label.length === 3 ? 148 : 178;
       ctx.font = `900 ${fontSize}px Inter, system-ui, sans-serif`;
-      ctx.fillText(skill.code, cx, cy + 8);
+      ctx.fillText(label, cx, cy + 8);
       break;
     }
   }
@@ -781,7 +782,7 @@ camera.position.set(0, 5.8, 9.8);
 camera.lookAt(0, 0, 0);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
@@ -828,8 +829,9 @@ SKILLS.forEach((skill, index) => {
     roughness: 0.25,
     metalness: 0.15
   });
+  const initialLabel = getDict().skills.keyLabels?.[skill.code] || skill.code;
   const topMat = new THREE.MeshStandardMaterial({
-    map: createKeyTexture(skill, maxAnisotropy),
+    map: createKeyTexture(skill, maxAnisotropy, initialLabel),
     roughness: 0.28,
     metalness: 0.1
   });
@@ -838,7 +840,7 @@ SKILLS.forEach((skill, index) => {
   mesh.position.set(x, baseKeyY, z);
   keyboardGroup.add(mesh);
 
-  const entry = { skill, mesh, baseY: baseKeyY };
+  const entry = { skill, mesh, topMat, sideMat, baseY: baseKeyY, renderedLabel: initialLabel };
   keys.push(entry);
   keyMeshMap.set(mesh, entry);
   hotkeyMap.set(skill.hotkey, entry);
@@ -919,6 +921,22 @@ function updateHud(entry) {
   hudEl.style.borderColor = 'rgba(139, 92, 246, 0.48)';
 }
 
+function syncKeyTextures() {
+  const keyLabels = getDict().skills.keyLabels || {};
+  for (const entry of keys) {
+    const nextLabel = keyLabels[entry.skill.code] || entry.skill.code;
+    if (entry.renderedLabel === nextLabel) continue;
+    const prevTexture = entry.topMat.map;
+    const nextTexture = createKeyTexture(entry.skill, maxAnisotropy, nextLabel);
+    if (prevTexture) {
+      prevTexture.dispose();
+    }
+    entry.topMat.map = nextTexture;
+    entry.topMat.needsUpdate = true;
+    entry.renderedLabel = nextLabel;
+  }
+}
+
 function applyLanguage(lang) {
   currentLang = lang === 'en' ? 'en' : 'es';
   saveLanguage(currentLang);
@@ -966,6 +984,7 @@ function applyLanguage(lang) {
     submitBtn.textContent = dict.contact.sentBtn;
   }
 
+  syncKeyTextures();
   updateSoundUi();
   updateHud(currentHudEntry);
 }
@@ -1005,7 +1024,7 @@ function resizeStage() {
   camera.lookAt(0, -0.15, 0);
   camera.updateProjectionMatrix();
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height, false);
 
   const dist = camera.position.distanceTo(new THREE.Vector3(0, -0.15, 0));
@@ -1230,8 +1249,16 @@ const keyMeshes = keys.map((k) => k.mesh);
 keyboardGroup.position.set(0, -0.35, 0);
 keyboardGroup.rotation.set(0.24, -0.26, -0.05);
 
+let rafId = null;
+let isStageVisible = false;
+
 function animate() {
-  requestAnimationFrame(animate);
+  if (!isStageVisible || document.hidden) {
+    rafId = null;
+    return;
+  }
+
+  rafId = requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 
@@ -1290,4 +1317,61 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-animate();
+function startRenderLoop() {
+  if (rafId !== null || !isStageVisible || document.hidden) return;
+  clock.getDelta();
+  rafId = requestAnimationFrame(animate);
+}
+
+function stopRenderLoop() {
+  if (rafId === null) return;
+  cancelAnimationFrame(rafId);
+  rafId = null;
+}
+
+const stageVisibilityObserver = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (entry.target !== stageEl) continue;
+      isStageVisible = entry.isIntersecting;
+      if (isStageVisible) {
+        startRenderLoop();
+      } else {
+        stopRenderLoop();
+      }
+    }
+  },
+  { threshold: 0.01 }
+);
+
+stageVisibilityObserver.observe(stageEl);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopRenderLoop();
+  } else if (isStageVisible) {
+    startRenderLoop();
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  stopRenderLoop();
+  stageVisibilityObserver.disconnect();
+  stageObserver.disconnect();
+  for (const entry of keys) {
+    entry.topMat.map?.dispose();
+    entry.topMat.dispose();
+    entry.sideMat.dispose();
+  }
+  catHeadMat.map?.dispose();
+  catHeadMat.dispose();
+  pawTex.dispose();
+  leftPawMat.dispose();
+  rightPawMat.dispose();
+  baseGeometry.dispose();
+  baseMaterial.dispose();
+  keyGeometry.dispose();
+  renderer.dispose();
+});
+
+renderer.render(scene, camera);
