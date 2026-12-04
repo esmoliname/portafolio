@@ -1,6 +1,9 @@
 import './style.css';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { TRANSLATIONS, getStoredLanguage, resolveKey, saveLanguage } from './i18n.js';
+
+const CONTACT_EMAIL = 'estebanmeza30259365@gmail.com';
 
 const SKILLS = [
   {
@@ -649,9 +652,127 @@ const hudEl = document.getElementById('skill-hud');
 const hudBadgeEl = document.getElementById('hud-badge');
 const hudNameEl = document.getElementById('hud-name');
 const hudDescEl = document.getElementById('hud-desc');
+const soundToggleBtn = document.getElementById('sound-toggle');
+const soundIconOn = document.getElementById('sound-icon-on');
+const soundIconOff = document.getElementById('sound-icon-off');
+const soundLabel = document.getElementById('sound-label');
+const copyEmailBtn = document.getElementById('copy-email-btn');
+const copyEmailLabel = document.getElementById('copy-email-label');
 const contactForm = document.getElementById('contact-form');
 const formStatus = document.getElementById('form-status');
 const submitBtn = contactForm.querySelector('.submit-btn');
+const copyMessageBtn = document.getElementById('copy-message-btn');
+const langButtons = document.querySelectorAll('.lang-btn');
+const filterTabs = document.querySelectorAll('.filter-tab');
+const projectCards = document.querySelectorAll('.project-card');
+const servicePills = document.querySelectorAll('[data-service-filter]');
+
+let currentLang = getStoredLanguage();
+let currentHudEntry = null;
+let isMuted = false;
+let audioCtx = null;
+let emailCopyTimer = null;
+let messageCopyTimer = null;
+let submitResetTimer = null;
+
+function getDict() {
+  return TRANSLATIONS[currentLang] || TRANSLATIONS.es;
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      void 0;
+    }
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function playMechanicalClick(pitchOffset = 0) {
+  if (isMuted) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  try {
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+
+    const now = audioCtx.currentTime;
+
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = 'triangle';
+    const baseFreq = 185 + (pitchOffset % 5) * 14;
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.042);
+
+    oscGain.gain.setValueAtTime(0.09, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+    osc.connect(oscGain);
+    oscGain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+
+    const bufferSize = Math.floor(audioCtx.sampleRate * 0.018);
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2400 + (pitchOffset % 4) * 220, now);
+    filter.Q.setValueAtTime(1.4, now);
+
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.075, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noise.start(now);
+    noise.stop(now + 0.02);
+  } catch {
+    return;
+  }
+}
+
+function updateSoundUi() {
+  const dict = getDict();
+  soundToggleBtn.classList.toggle('is-muted', isMuted);
+  soundToggleBtn.setAttribute('aria-pressed', String(isMuted));
+  soundToggleBtn.setAttribute('aria-label', isMuted ? dict.skills.soundOffAria : dict.skills.soundOnAria);
+  soundToggleBtn.title = isMuted ? dict.skills.soundOffLabel : dict.skills.soundOnLabel;
+  soundIconOn.classList.toggle('is-hidden', isMuted);
+  soundIconOff.classList.toggle('is-hidden', !isMuted);
+  soundLabel.textContent = isMuted ? dict.skills.soundOffLabel : dict.skills.soundOnLabel;
+}
 
 const scene = new THREE.Scene();
 
@@ -779,12 +900,14 @@ let pawTapTimer = 0;
 let stageFitScale = 1;
 
 function updateHud(entry) {
+  currentHudEntry = entry;
+  const dict = getDict();
   if (!entry) {
-    hudBadgeEl.textContent = 'KEY';
+    hudBadgeEl.textContent = dict.skills.hudDefaultBadge;
     hudBadgeEl.style.background = '#6366f1';
     hudBadgeEl.style.color = '#ffffff';
-    hudNameEl.textContent = 'Teclado Mecánico 3D';
-    hudDescEl.textContent = 'Pasa el cursor, haz clic o presiona teclas (1-5, Q-T, A-G, Z-B)';
+    hudNameEl.textContent = dict.skills.hudDefaultName;
+    hudDescEl.textContent = dict.skills.hudDefaultDesc;
     hudEl.style.borderColor = 'rgba(255, 255, 255, 0.08)';
     return;
   }
@@ -792,8 +915,76 @@ function updateHud(entry) {
   hudBadgeEl.style.background = entry.skill.bg;
   hudBadgeEl.style.color = entry.skill.fg;
   hudNameEl.textContent = entry.skill.name;
-  hudDescEl.textContent = entry.skill.desc;
+  hudDescEl.textContent = dict.skills.keyDescriptions[entry.skill.code] || entry.skill.desc;
   hudEl.style.borderColor = 'rgba(139, 92, 246, 0.48)';
+}
+
+function applyLanguage(lang) {
+  currentLang = lang === 'en' ? 'en' : 'es';
+  saveLanguage(currentLang);
+
+  const dict = getDict();
+  document.documentElement.lang = currentLang;
+  document.title = dict.metaTitle;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const value = resolveKey(dict, el.dataset.i18n);
+    if (typeof value === 'string') {
+      el.textContent = value;
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const value = resolveKey(dict, el.dataset.i18nPlaceholder);
+    if (typeof value === 'string') {
+      el.placeholder = value;
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    const value = resolveKey(dict, el.dataset.i18nAria);
+    if (typeof value === 'string') {
+      el.setAttribute('aria-label', value);
+    }
+  });
+
+  langButtons.forEach((btn) => {
+    const active = btn.dataset.lang === currentLang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  if (copyEmailBtn.classList.contains('is-copied')) {
+    copyEmailLabel.textContent = dict.hero.emailCopied;
+  }
+
+  if (copyMessageBtn.classList.contains('is-copied')) {
+    copyMessageBtn.textContent = dict.contact.copiedBtn;
+  }
+
+  if (submitBtn.disabled) {
+    submitBtn.textContent = dict.contact.sentBtn;
+  }
+
+  updateSoundUi();
+  updateHud(currentHudEntry);
+}
+
+function applyProjectFilter(category) {
+  filterTabs.forEach((tab) => {
+    const active = tab.dataset.filter === category;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+
+  projectCards.forEach((card) => {
+    if (category === 'all') {
+      card.classList.remove('is-filtered-out');
+      return;
+    }
+    const categories = (card.dataset.categories || '').split(/\s+/);
+    card.classList.toggle('is-filtered-out', !categories.includes(category));
+  });
 }
 
 function getActiveHotkeyEntry() {
@@ -849,6 +1040,7 @@ canvas.addEventListener('pointerdown', (event) => {
       stickyTimer = 3.5;
       pawSide = 1 - pawSide;
       pawTapTimer = 0.16;
+      playMechanicalClick(keys.indexOf(entry));
       updateHud(entry);
     }
   }
@@ -872,6 +1064,7 @@ window.addEventListener('keydown', (event) => {
   if (!pressedHotkeys.has(key)) {
     pawSide = 1 - pawSide;
     pawTapTimer = 0.16;
+    playMechanicalClick(keys.indexOf(hotkeyMap.get(key)));
   }
   const entry = hotkeyMap.get(key);
   pressedHotkeys.add(key);
@@ -887,19 +1080,88 @@ window.addEventListener('keyup', (event) => {
   updateHud(hoveredEntry || getActiveHotkeyEntry() || (stickyTimer > 0 ? stickyEntry : null));
 });
 
+langButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    applyLanguage(btn.dataset.lang);
+  });
+});
+
+soundToggleBtn.addEventListener('click', () => {
+  isMuted = !isMuted;
+  updateSoundUi();
+  if (!isMuted) {
+    playMechanicalClick(2);
+  }
+});
+
+copyEmailBtn.addEventListener('click', async () => {
+  await copyText(CONTACT_EMAIL);
+  const dict = getDict();
+  copyEmailBtn.classList.add('is-copied');
+  copyEmailLabel.textContent = dict.hero.emailCopied;
+  if (emailCopyTimer) clearTimeout(emailCopyTimer);
+  emailCopyTimer = setTimeout(() => {
+    copyEmailBtn.classList.remove('is-copied');
+    copyEmailLabel.textContent = getDict().hero.emailBtn;
+  }, 2400);
+});
+
+servicePills.forEach((pill) => {
+  pill.addEventListener('click', () => {
+    const filter = pill.dataset.serviceFilter || 'all';
+    applyProjectFilter(filter);
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+filterTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    applyProjectFilter(tab.dataset.filter || 'all');
+  });
+});
+
+copyMessageBtn.addEventListener('click', async () => {
+  const dict = getDict();
+  const senderName = contactForm.elements.fullName.value.trim();
+  const senderEmail = contactForm.elements.email.value.trim();
+  const body = contactForm.elements.message.value.trim();
+
+  const payload = body
+    ? `${senderName ? `${senderName} ` : ''}${senderEmail ? `<${senderEmail}>\n` : '\n'}${body}`.trim()
+    : `${dict.contact.copyFallbackPrefix} — ${CONTACT_EMAIL}`;
+
+  await copyText(payload);
+  copyMessageBtn.classList.add('is-copied');
+  copyMessageBtn.textContent = dict.contact.copiedBtn;
+  formStatus.textContent = dict.contact.statusCopied;
+
+  if (messageCopyTimer) clearTimeout(messageCopyTimer);
+  messageCopyTimer = setTimeout(() => {
+    copyMessageBtn.classList.remove('is-copied');
+    copyMessageBtn.textContent = getDict().contact.copyBtn;
+    if (formStatus.textContent === dict.contact.statusCopied) {
+      formStatus.textContent = '';
+    }
+  }, 2400);
+});
+
 contactForm.addEventListener('submit', (event) => {
   event.preventDefault();
+  const dict = getDict();
   const senderName = contactForm.elements.fullName.value.trim();
-  submitBtn.textContent = 'Mensaje Enviado ✓';
+  submitBtn.textContent = dict.contact.sentBtn;
   submitBtn.disabled = true;
-  formStatus.textContent = `¡Gracias${senderName ? `, ${senderName}` : ''}! Mensaje recibido correctamente.`;
+  formStatus.textContent = dict.contact.statusSent(senderName);
   contactForm.reset();
-  setTimeout(() => {
-    submitBtn.textContent = 'Enviar Mensaje →';
+  if (submitResetTimer) clearTimeout(submitResetTimer);
+  submitResetTimer = setTimeout(() => {
+    submitBtn.textContent = getDict().contact.submitBtn;
     submitBtn.disabled = false;
     formStatus.textContent = '';
   }, 3400);
 });
+
+applyLanguage(currentLang);
 
 const revealObserver = new IntersectionObserver(
   (entries) => {
