@@ -33,6 +33,10 @@ export const TRANSLATIONS = {
       emailBtn: 'Copiar Email',
       emailCopied: '✓ Correo copiado'
     },
+    modal: {
+      role: '● FULL-STACK & AI AGENT ARCHITECT',
+      location: 'CIUDAD QUESADA, COSTA RICA · UTN'
+    },
     skills: {
       title: 'SKILLS',
       hint: '(pasa el cursor, haz clic o presiona una tecla)',
@@ -228,6 +232,10 @@ export const TRANSLATIONS = {
       connectLabel: 'Connect with me',
       emailBtn: 'Copy Email',
       emailCopied: '✓ Email copied'
+    },
+    modal: {
+      role: '● FULL-STACK & AI AGENT ARCHITECT',
+      location: 'CIUDAD QUESADA, COSTA RICA · UTN'
     },
     skills: {
       title: 'SKILLS',

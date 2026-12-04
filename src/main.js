@@ -1166,16 +1166,25 @@ applyLanguage(currentLang);
 const avatarBtn = document.getElementById('avatar-btn');
 const avatarModal = document.getElementById('avatar-modal');
 const modalClose = document.getElementById('modal-close');
+const modalPhoto = avatarModal ? avatarModal.querySelector('.modal-photo') : null;
 
-if (avatarBtn && avatarModal && modalClose) {
+if (avatarBtn && avatarModal && modalClose && modalPhoto) {
+  let isZoomed = false;
+
   const openModal = () => {
+    document.body.style.overflow = 'hidden';
     avatarModal.classList.add('is-open');
     avatarModal.setAttribute('aria-hidden', 'false');
+    modalPhoto.classList.remove('is-zoomed');
+    isZoomed = false;
   };
 
   const closeModal = () => {
     avatarModal.classList.remove('is-open');
     avatarModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    modalPhoto.classList.remove('is-zoomed');
+    isZoomed = false;
   };
 
   avatarBtn.addEventListener('click', openModal);
@@ -1186,6 +1195,11 @@ if (avatarBtn && avatarModal && modalClose) {
     }
   });
   modalClose.addEventListener('click', closeModal);
+  modalPhoto.addEventListener('click', (event) => {
+    event.stopPropagation();
+    isZoomed = !isZoomed;
+    modalPhoto.classList.toggle('is-zoomed', isZoomed);
+  });
   avatarModal.addEventListener('click', (event) => {
     if (event.target === avatarModal) closeModal();
   });
