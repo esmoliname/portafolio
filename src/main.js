@@ -1198,10 +1198,66 @@ copyMessageBtn.addEventListener('click', async () => {
   }, 2400);
 });
 
+const contactFields = [
+  contactForm.elements.fullName,
+  contactForm.elements.email,
+  contactForm.elements.message
+];
+
+function triggerFieldError(field) {
+  field.classList.add('is-invalid');
+  field.setAttribute('aria-invalid', 'true');
+  field.classList.remove('is-shaking');
+  void field.offsetWidth;
+  field.classList.add('is-shaking');
+}
+
+contactFields.forEach((field) => {
+  field.addEventListener('input', () => {
+    if (field.classList.contains('is-invalid')) {
+      field.classList.remove('is-invalid', 'is-shaking');
+      field.removeAttribute('aria-invalid');
+      if (formStatus.classList.contains('is-error')) {
+        formStatus.textContent = '';
+        formStatus.classList.remove('is-error');
+      }
+    }
+  });
+});
+
 contactForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const dict = getDict();
-  const senderName = contactForm.elements.fullName.value.trim();
+  const nameField = contactForm.elements.fullName;
+  const emailField = contactForm.elements.email;
+  const messageField = contactForm.elements.message;
+
+  const senderName = nameField.value.trim();
+  const senderEmail = emailField.value.trim();
+  const senderMessage = messageField.value.trim();
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail);
+
+  const invalidFields = [];
+  if (!senderName) invalidFields.push(nameField);
+  if (!emailValid) invalidFields.push(emailField);
+  if (!senderMessage) invalidFields.push(messageField);
+
+  if (invalidFields.length > 0) {
+    invalidFields.forEach(triggerFieldError);
+    invalidFields[0].focus();
+    formStatus.classList.add('is-error');
+    formStatus.textContent =
+      currentLang === 'en'
+        ? 'Please complete the highlighted fields with a valid email.'
+        : 'Completa los campos marcados con un correo válido.';
+    return;
+  }
+
+  contactFields.forEach((field) => {
+    field.classList.remove('is-invalid', 'is-shaking');
+    field.removeAttribute('aria-invalid');
+  });
+  formStatus.classList.remove('is-error');
   submitBtn.textContent = dict.contact.sentBtn;
   submitBtn.disabled = true;
   formStatus.textContent = dict.contact.statusSent(senderName);
@@ -1223,6 +1279,13 @@ const modalPhoto = avatarModal ? avatarModal.querySelector('.modal-photo') : nul
 
 if (avatarBtn && avatarModal && modalClose && modalPhoto) {
   let isZoomed = false;
+  const focusableSelector =
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  const getModalFocusables = () =>
+    Array.from(avatarModal.querySelectorAll(focusableSelector)).filter(
+      (el) => el.offsetParent !== null
+    );
 
   const openModal = () => {
     document.body.style.overflow = 'hidden';
@@ -1230,14 +1293,19 @@ if (avatarBtn && avatarModal && modalClose && modalPhoto) {
     avatarModal.setAttribute('aria-hidden', 'false');
     modalPhoto.classList.remove('is-zoomed');
     isZoomed = false;
+    requestAnimationFrame(() => {
+      modalClose.focus();
+    });
   };
 
   const closeModal = () => {
+    if (!avatarModal.classList.contains('is-open')) return;
     avatarModal.classList.remove('is-open');
     avatarModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     modalPhoto.classList.remove('is-zoomed');
     isZoomed = false;
+    avatarBtn.focus();
   };
 
   avatarBtn.addEventListener('click', openModal);
@@ -1257,8 +1325,32 @@ if (avatarBtn && avatarModal && modalClose && modalPhoto) {
     if (event.target === avatarModal) closeModal();
   });
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && avatarModal.classList.contains('is-open')) {
+    if (!avatarModal.classList.contains('is-open')) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
       closeModal();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const focusables = getModalFocusables();
+      if (focusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey) {
+        if (document.activeElement === first || !avatarModal.contains(document.activeElement)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !avatarModal.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      }
     }
   });
 }

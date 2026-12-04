@@ -702,6 +702,7 @@ main {
   background: radial-gradient(circle at center, rgba(99, 102, 241, 0.08) 0%, rgba(13, 13, 19, 0.55) 68%, transparent 100%);
   border: 1px solid rgba(255, 255, 255, 0.06);
   overflow: hidden;
+  touch-action: pan-y;
 }
 
 #webgl {
@@ -709,6 +710,7 @@ main {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: pan-y;
 }
 
 .specialties-grid {
@@ -1473,12 +1475,42 @@ main {
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
 
+@keyframes field-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.field-group input.is-invalid,
+.field-group textarea.is-invalid {
+  border-color: rgba(249, 115, 22, 0.72);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+}
+
+.field-group input.is-shaking,
+.field-group textarea.is-shaking {
+  animation: field-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
 .form-status {
   position: relative;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.8rem;
   color: #10b981;
   min-height: 1.2em;
+}
+
+.form-status.is-error {
+  color: #fb923c;
 }
 
 .form-actions {
