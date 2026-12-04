@@ -94,7 +94,15 @@ WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
 
         <div class="identity-header reveal">
           <div class="avatar-row">
-            <div class="avatar" aria-hidden="true">EM</div>
+            <div
+              id="avatar-btn"
+              class="avatar-btn"
+              role="button"
+              tabindex="0"
+              aria-label="Esteban Molina Meza"
+            >
+              <img src="/avatar-esteban.jpg" alt="Esteban Molina Meza" class="avatar-img" />
+            </div>
             <span class="status-badge">
               <span class="status-dot"></span>
               <span data-i18n="hero.status">DISPONIBLE PARA PROYECTOS · Ciudad Quesada, Costa Rica</span>
@@ -816,6 +824,20 @@ WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
         </footer>
       </section>
     </main>
+
+    <div id="avatar-modal" class="avatar-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+      <div class="avatar-modal-card">
+        <button type="button" id="modal-close" class="modal-close" aria-label="Close">✕</button>
+        <div class="modal-photo-frame">
+          <img src="/avatar-esteban.jpg" class="modal-photo" alt="Esteban Molina Meza" />
+        </div>
+        <div class="modal-caption">
+          <h3 id="modal-title">Esteban Molina Meza</h3>
+          <p class="modal-role">● FULL-STACK &amp; AI AGENT ARCHITECT</p>
+          <p class="modal-exif">Shot on iPhone 15 Pro • 35mm f/1.8</p>
+        </div>
+      </div>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>

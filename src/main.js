@@ -1163,6 +1163,39 @@ contactForm.addEventListener('submit', (event) => {
 
 applyLanguage(currentLang);
 
+const avatarBtn = document.getElementById('avatar-btn');
+const avatarModal = document.getElementById('avatar-modal');
+const modalClose = document.getElementById('modal-close');
+
+if (avatarBtn && avatarModal && modalClose) {
+  const openModal = () => {
+    avatarModal.classList.add('is-open');
+    avatarModal.setAttribute('aria-hidden', 'false');
+  };
+
+  const closeModal = () => {
+    avatarModal.classList.remove('is-open');
+    avatarModal.setAttribute('aria-hidden', 'true');
+  };
+
+  avatarBtn.addEventListener('click', openModal);
+  avatarBtn.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openModal();
+    }
+  });
+  modalClose.addEventListener('click', closeModal);
+  avatarModal.addEventListener('click', (event) => {
+    if (event.target === avatarModal) closeModal();
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && avatarModal.classList.contains('is-open')) {
+      closeModal();
+    }
+  });
+}
+
 const revealObserver = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
