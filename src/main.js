@@ -1139,7 +1139,8 @@ projectCards.forEach((card) => {
   });
 });
 
-soundToggleBtn.addEventListener('click', () => {
+soundToggleBtn.addEventListener('click', (event) => {
+  event.preventDefault();
   isMuted = !isMuted;
   updateSoundUi();
   if (!isMuted) {
@@ -1147,7 +1148,8 @@ soundToggleBtn.addEventListener('click', () => {
   }
 });
 
-copyEmailBtn.addEventListener('click', async () => {
+copyEmailBtn.addEventListener('click', async (event) => {
+  event.preventDefault();
   await copyText(CONTACT_EMAIL);
   const dict = getDict();
   copyEmailBtn.classList.add('is-copied');
@@ -1156,7 +1158,7 @@ copyEmailBtn.addEventListener('click', async () => {
   emailCopyTimer = setTimeout(() => {
     copyEmailBtn.classList.remove('is-copied');
     copyEmailLabel.textContent = getDict().hero.emailBtn;
-  }, 2400);
+  }, 2500);
 });
 
 servicePills.forEach((pill) => {
@@ -1173,7 +1175,8 @@ filterTabs.forEach((tab) => {
   });
 });
 
-copyMessageBtn.addEventListener('click', async () => {
+copyMessageBtn.addEventListener('click', async (event) => {
+  event.preventDefault();
   const dict = getDict();
   const senderName = contactForm.elements.fullName.value.trim();
   const senderEmail = contactForm.elements.email.value.trim();
@@ -1195,7 +1198,7 @@ copyMessageBtn.addEventListener('click', async () => {
     if (formStatus.textContent === dict.contact.statusCopied) {
       formStatus.textContent = '';
     }
-  }, 2400);
+  }, 2500);
 });
 
 const contactFields = [
