@@ -675,6 +675,7 @@ let audioCtx = null;
 let emailCopyTimer = null;
 let messageCopyTimer = null;
 let submitResetTimer = null;
+let langTransitionTimer = null;
 
 function getDict() {
   return TRANSLATIONS[currentLang] || TRANSLATIONS.es;
@@ -937,7 +938,7 @@ function syncKeyTextures() {
   }
 }
 
-function applyLanguage(lang) {
+function applyLanguageContent(lang) {
   currentLang = lang === 'en' ? 'en' : 'es';
   saveLanguage(currentLang);
 
@@ -987,6 +988,26 @@ function applyLanguage(lang) {
   syncKeyTextures();
   updateSoundUi();
   updateHud(currentHudEntry);
+}
+
+function applyLanguage(lang, animateTransition = false) {
+  const nextLang = lang === 'en' ? 'en' : 'es';
+  if (!animateTransition) {
+    applyLanguageContent(nextLang);
+    return;
+  }
+  if (nextLang === currentLang) return;
+
+  if (langTransitionTimer) clearTimeout(langTransitionTimer);
+  document.body.classList.add('is-i18n-switching');
+
+  langTransitionTimer = setTimeout(() => {
+    applyLanguageContent(nextLang);
+    requestAnimationFrame(() => {
+      document.body.classList.remove('is-i18n-switching');
+    });
+    langTransitionTimer = null;
+  }, 150);
 }
 
 function applyProjectFilter(category) {
@@ -1101,7 +1122,20 @@ window.addEventListener('keyup', (event) => {
 
 langButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
-    applyLanguage(btn.dataset.lang);
+    applyLanguage(btn.dataset.lang, true);
+  });
+});
+
+projectCards.forEach((card) => {
+  card.addEventListener('mousemove', (event) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--glare-x', `${event.clientX - rect.left}px`);
+    card.style.setProperty('--glare-y', `${event.clientY - rect.top}px`);
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.removeProperty('--glare-x');
+    card.style.removeProperty('--glare-y');
   });
 });
 
