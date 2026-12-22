@@ -238,11 +238,13 @@ function createKeyTexture(skill, maxAnisotropy, labelOverride) {
 
   // Laser-etched physical hotkey micro-legend in top-left safe area
   ctx.save();
-  ctx.font = '600 42px "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
+  ctx.font = '700 50px "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.56)';
-  ctx.fillText(skill.hotkey.toUpperCase(), 62, 74);
+  ctx.fillStyle = 'rgba(241, 245, 249, 0.86)';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+  ctx.shadowBlur = 6;
+  ctx.fillText(skill.hotkey.toUpperCase(), 58, 74);
 
   // Micro LED status pip in top-right safe corner
   ctx.fillStyle = `rgba(${glowRgb}, 0.85)`;

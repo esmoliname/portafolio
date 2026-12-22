@@ -87,14 +87,14 @@ export const KEYBOARD_SKILLS = [
  * @type {Array<{index: number, code: string, titleKey: string, descKey: string, themeAccent: string, themeAccentRgb: string}>}
  */
 export const SPECIALTIES = [
-  { index: 1, code: '01', titleKey: 'skills.specialties.s1Title', descKey: 'skills.specialties.s1Desc', themeAccent: '#a855f7', themeAccentRgb: '168, 85, 247' },
-  { index: 2, code: '02', titleKey: 'skills.specialties.s2Title', descKey: 'skills.specialties.s2Desc', themeAccent: '#facc15', themeAccentRgb: '250, 204, 21' },
-  { index: 3, code: '03', titleKey: 'skills.specialties.s3Title', descKey: 'skills.specialties.s3Desc', themeAccent: '#c084fc', themeAccentRgb: '192, 132, 252' },
-  { index: 4, code: '04', titleKey: 'skills.specialties.s4Title', descKey: 'skills.specialties.s4Desc', themeAccent: '#38bdf8', themeAccentRgb: '56, 189, 248' },
-  { index: 5, code: '05', titleKey: 'skills.specialties.s5Title', descKey: 'skills.specialties.s5Desc', themeAccent: '#10b981', themeAccentRgb: '16, 185, 129' },
-  { index: 6, code: '06', titleKey: 'skills.specialties.s6Title', descKey: 'skills.specialties.s6Desc', themeAccent: '#38bdf8', themeAccentRgb: '56, 189, 248' },
-  { index: 7, code: '07', titleKey: 'skills.specialties.s7Title', descKey: 'skills.specialties.s7Desc', themeAccent: '#8b5cf6', themeAccentRgb: '139, 92, 246' },
-  { index: 8, code: '08', titleKey: 'skills.specialties.s8Title', descKey: 'skills.specialties.s8Desc', themeAccent: '#6366f1', themeAccentRgb: '99, 102, 241' },
+  { index: 1, code: '01', titleKey: 'skills.specialties.s1Title', shortKey: 'skills.specialties.s1Short', descKey: 'skills.specialties.s1Desc', themeAccent: '#a855f7', themeAccentRgb: '168, 85, 247' },
+  { index: 2, code: '02', titleKey: 'skills.specialties.s2Title', shortKey: 'skills.specialties.s2Short', descKey: 'skills.specialties.s2Desc', themeAccent: '#facc15', themeAccentRgb: '250, 204, 21' },
+  { index: 3, code: '03', titleKey: 'skills.specialties.s3Title', shortKey: 'skills.specialties.s3Short', descKey: 'skills.specialties.s3Desc', themeAccent: '#c084fc', themeAccentRgb: '192, 132, 252' },
+  { index: 4, code: '04', titleKey: 'skills.specialties.s4Title', shortKey: 'skills.specialties.s4Short', descKey: 'skills.specialties.s4Desc', themeAccent: '#38bdf8', themeAccentRgb: '56, 189, 248' },
+  { index: 5, code: '05', titleKey: 'skills.specialties.s5Title', shortKey: 'skills.specialties.s5Short', descKey: 'skills.specialties.s5Desc', themeAccent: '#10b981', themeAccentRgb: '16, 185, 129' },
+  { index: 6, code: '06', titleKey: 'skills.specialties.s6Title', shortKey: 'skills.specialties.s6Short', descKey: 'skills.specialties.s6Desc', themeAccent: '#38bdf8', themeAccentRgb: '56, 189, 248' },
+  { index: 7, code: '07', titleKey: 'skills.specialties.s7Title', shortKey: 'skills.specialties.s7Short', descKey: 'skills.specialties.s7Desc', themeAccent: '#8b5cf6', themeAccentRgb: '139, 92, 246' },
+  { index: 8, code: '08', titleKey: 'skills.specialties.s8Title', shortKey: 'skills.specialties.s8Short', descKey: 'skills.specialties.s8Desc', themeAccent: '#6366f1', themeAccentRgb: '99, 102, 241' },
 ];
 
 /**
