@@ -111,12 +111,12 @@ function getActiveSocialProfiles() {
   return list.filter((item) => Boolean(item.href));
 }
 
-// ── Editorial Abstract SVG Artwork for Projects (16:10, Apple Dark Pro) ─────
+// ── Editorial Abstract SVG Artwork for Projects (16:9 panoramic, Dark Pro) ───
 function createProjectArtworkSvg(visualType) {
   switch (visualType) {
     case 'arkik':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-arkik" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
@@ -143,7 +143,7 @@ function createProjectArtworkSvg(visualType) {
         </svg>`;
     case 'vocdata':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-voc" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#6366f1" stop-opacity="0.24"/>
@@ -166,7 +166,7 @@ function createProjectArtworkSvg(visualType) {
         </svg>`;
     case 'signal':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-sig" x1="0" y1="250" x2="400" y2="0" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#059669" stop-opacity="0.2"/>
@@ -185,7 +185,7 @@ function createProjectArtworkSvg(visualType) {
         </svg>`;
     case 'agri':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-agri" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
@@ -202,7 +202,7 @@ function createProjectArtworkSvg(visualType) {
         </svg>`;
     case 'appsec':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-sec" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.26"/>
@@ -224,25 +224,86 @@ function createProjectArtworkSvg(visualType) {
     case 'fragans':
     default:
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 0 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
-            <linearGradient id="g-fra" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#c084fc" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.08"/>
+            <linearGradient id="g-fra-bg" x1="0" y1="0" x2="400" y2="225" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.22"/>
+              <stop offset="52%" stop-color="#1e1b2e" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.18"/>
+            </linearGradient>
+            <radialGradient id="g-fra-aura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(148 122) rotate(90) scale(96 112)">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.26"/>
+              <stop offset="55%" stop-color="#a855f7" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="g-fra-glass" x1="94" y1="68" x2="206" y2="196" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+              <stop offset="28%" stop-color="#c4b5fd" stop-opacity="0.09"/>
+              <stop offset="68%" stop-color="#0f0f17" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.18"/>
+            </linearGradient>
+            <linearGradient id="g-fra-liquid" x1="104" y1="112" x2="194" y2="188" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+              <stop offset="55%" stop-color="#c084fc" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.3"/>
+            </linearGradient>
+            <linearGradient id="g-fra-cap" x1="120" y1="30" x2="178" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.46"/>
+              <stop offset="45%" stop-color="#94a3b8" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.65"/>
+            </linearGradient>
+            <linearGradient id="g-fra-sheen" x1="106" y1="76" x2="178" y2="186" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.36"/>
+              <stop offset="42%" stop-color="#ffffff" stop-opacity="0.04"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="g-fra-floor" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 202) scale(86 14)">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.28"/>
+              <stop offset="55%" stop-color="#a78bfa" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="g-fra-panel" x1="234" y1="42" x2="366" y2="188" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.025"/>
             </linearGradient>
           </defs>
-          <rect width="400" height="250" fill="url(#g-fra)"/>
-          <rect x="134" y="42" width="56" height="22" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)"/>
-          <rect x="148" y="64" width="28" height="14" fill="rgba(255,255,255,0.08)"/>
-          <rect x="104" y="78" width="116" height="132" rx="22" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)"/>
-          <rect x="122" y="114" width="80" height="58" rx="10" fill="rgba(139,92,246,0.14)" stroke="rgba(167,139,250,0.4)"/>
-          <rect x="136" y="136" width="52" height="6" rx="3" fill="#fafafa"/>
-          <rect x="144" y="150" width="36" height="5" rx="2.5" fill="rgba(255,255,255,0.4)"/>
-          <rect x="242" y="88" width="120" height="114" rx="16" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.1)"/>
-          <rect x="258" y="110" width="72" height="8" rx="4" fill="#c4b5fd"/>
-          <rect x="258" y="130" width="88" height="7" rx="3.5" fill="rgba(255,255,255,0.2)"/>
-          <rect x="258" y="148" width="64" height="7" rx="3.5" fill="rgba(255,255,255,0.14)"/>
-          <rect x="258" y="170" width="54" height="16" rx="8" fill="rgba(139,92,246,0.32)" stroke="rgba(167,139,250,0.5)"/>
+          <rect width="400" height="225" fill="url(#g-fra-bg)"/>
+          <ellipse cx="148" cy="122" rx="112" ry="96" fill="url(#g-fra-aura)"/>
+          <!-- Subtle horology chronograph ring behind flacon -->
+          <circle cx="96" cy="116" r="56" stroke="rgba(251,191,36,0.18)" stroke-width="1.2" stroke-dasharray="3 6"/>
+          <circle cx="96" cy="116" r="42" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+          <line x1="96" y1="116" x2="96" y2="86" stroke="rgba(251,191,36,0.45)" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="96" y1="116" x2="116" y2="124" stroke="rgba(255,255,255,0.35)" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- Pedestal reflection -->
+          <ellipse cx="150" cy="202" rx="86" ry="12" fill="url(#g-fra-floor)"/>
+          <!-- Crystal flacon cap & metallic collar -->
+          <rect x="122" y="28" width="56" height="26" rx="6" fill="url(#g-fra-cap)" stroke="rgba(255,255,255,0.36)" stroke-width="1.2"/>
+          <line x1="132" y1="33" x2="168" y2="33" stroke="rgba(255,255,255,0.48)" stroke-width="1.2" stroke-linecap="round"/>
+          <rect x="136" y="54" width="28" height="14" rx="2" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.48)" stroke-width="1"/>
+          <!-- Sculpted glass bottle body -->
+          <rect x="94" y="68" width="112" height="128" rx="20" fill="url(#g-fra-glass)" stroke="rgba(255,255,255,0.28)" stroke-width="1.3"/>
+          <!-- Inner glass bevel & essence fill -->
+          <rect x="103" y="77" width="94" height="110" rx="14" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+          <path d="M104 114 C124 108 176 120 196 112 V173 C196 181 190 186 182 186 H118 C110 186 104 181 104 173 Z" fill="url(#g-fra-liquid)"/>
+          <!-- Diagonal crystal highlight reflection -->
+          <path d="M110 74 L132 74 L108 164 L102 152 Z" fill="url(#g-fra-sheen)"/>
+          <line x1="192" y1="84" x2="192" y2="174" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- Frosted couture label plaque -->
+          <rect x="114" y="106" width="72" height="54" rx="9" fill="rgba(10,10,16,0.72)" stroke="rgba(251,191,36,0.45)" stroke-width="1.1"/>
+          <rect x="128" y="122" width="44" height="5.5" rx="2.75" fill="#fafafa"/>
+          <rect x="136" y="135" width="28" height="4" rx="2" fill="#fcd34d" fill-opacity="0.8"/>
+          <rect x="132" y="146" width="36" height="3.5" rx="1.75" fill="rgba(255,255,255,0.34)"/>
+          <!-- Translucent storefront telemetry / catalog card -->
+          <rect x="234" y="42" width="136" height="146" rx="16" fill="url(#g-fra-panel)" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/>
+          <circle cx="252" cy="60" r="3.5" fill="#34d399"/>
+          <rect x="264" y="56.5" width="56" height="7" rx="3.5" fill="rgba(255,255,255,0.32)"/>
+          <rect x="248" y="78" width="108" height="38" rx="9" fill="rgba(139,92,246,0.16)" stroke="rgba(167,139,250,0.42)"/>
+          <rect x="260" y="90" width="58" height="6" rx="3" fill="#e9d5ff"/>
+          <rect x="260" y="101" width="40" height="4.5" rx="2.25" fill="rgba(251,191,36,0.75)"/>
+          <rect x="248" y="126" width="50" height="22" rx="7" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+          <rect x="306" y="126" width="50" height="22" rx="7" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+          <rect x="248" y="158" width="108" height="18" rx="9" fill="rgba(139,92,246,0.32)" stroke="rgba(196,181,253,0.55)"/>
+          <rect x="280" y="164.5" width="44" height="5" rx="2.5" fill="#fafafa"/>
         </svg>`;
   }
 }
@@ -254,6 +315,7 @@ const cmdPaletteBtn = document.getElementById('cmd-palette-btn');
 const langSwitcher = document.getElementById('lang-switcher');
 const langButtons = document.querySelectorAll('.lang-btn');
 const avatarBtn = document.getElementById('avatar-btn');
+const moreAboutBtn = document.getElementById('more-about-btn');
 const heroMetricsEl = document.getElementById('hero-metrics');
 const servicesGridEl = document.getElementById('services-grid');
 const heroConnectRowEl = document.getElementById('hero-connect-row');
@@ -268,6 +330,7 @@ const venturesGridEl = document.getElementById('ventures-grid');
 const projectFiltersEl = document.getElementById('project-filters');
 const filterTabs = document.querySelectorAll('.filter-tab');
 const projectsGridEl = document.getElementById('projects-grid');
+const projectsGithubLink = document.getElementById('projects-github-link');
 const contactTimezoneEl = document.getElementById('contact-timezone');
 const directEmailLink = document.getElementById('direct-email-link');
 const copyDirectEmailBtn = document.getElementById('copy-direct-email-btn');
@@ -394,12 +457,16 @@ function renderSocialLinks() {
       link.href = profile.href;
       link.target = '_blank';
       link.rel = 'noreferrer';
+      link.className = 'footer-social-icon';
       link.setAttribute('aria-label', profile.label);
-      link.textContent = profile.label;
+      link.title = profile.label;
+      link.innerHTML = SOCIAL_ICONS[profile.key] || '';
       footerSocialsEl.appendChild(link);
     });
   }
 }
+
+let activeSpecialtyIndex = null;
 
 function renderSpecialties() {
   if (!specialtiesGridEl) return;
@@ -408,6 +475,9 @@ function renderSpecialties() {
     const card = document.createElement('article');
     card.className = 'specialty-card';
     card.dataset.specialtyIndex = String(spec.index);
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-expanded', 'false');
 
     const idx = document.createElement('span');
     idx.className = 'specialty-index';
@@ -422,16 +492,35 @@ function renderSpecialties() {
     desc.dataset.i18n = spec.descKey;
     desc.textContent = t(spec.descKey);
 
+    const activateCard = () => {
+      const next = activeSpecialtyIndex === spec.index ? null : spec.index;
+      highlightSpecialtyCard(next);
+      if (next !== null && typeof keyboard3d?.focusSpecialty === 'function') {
+        keyboard3d.focusSpecialty(next);
+      }
+    };
+
+    card.addEventListener('click', activateCard);
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activateCard();
+      }
+    });
+
     card.append(idx, title, desc);
     specialtiesGridEl.appendChild(card);
   });
 }
 
 function highlightSpecialtyCard(index) {
+  activeSpecialtyIndex = index;
   const cards = specialtiesGridEl?.querySelectorAll('.specialty-card') || [];
   cards.forEach((card) => {
     const cardIdx = Number(card.dataset.specialtyIndex);
-    card.classList.toggle('is-active', index !== null && cardIdx === index);
+    const active = index !== null && cardIdx === index;
+    card.classList.toggle('is-active', active);
+    card.setAttribute('aria-expanded', String(active));
   });
 }
 
@@ -648,6 +737,10 @@ function applyCertFilter(kind) {
     if (countEl) {
       countEl.textContent = String(visibleCount);
     }
+    const gridEl = groupEl.querySelector('.cert-group-grid');
+    if (gridEl) {
+      gridEl.dataset.visibleCount = String(visibleCount);
+    }
     groupEl.classList.toggle('is-filtered-out', visibleCount === 0);
   });
 
@@ -698,6 +791,7 @@ function renderCertifications() {
 
     const grid = document.createElement('div');
     grid.className = 'cert-group-grid';
+    grid.dataset.visibleCount = String(items.length);
 
     items.forEach((cert) => {
       const kindMeta = CERT_KIND_META[cert.kind] || CERT_KIND_META.training;
@@ -806,6 +900,61 @@ function renderContactTopics() {
   }
 }
 
+function inquireAboutWorkshop() {
+  const dict = getDict();
+  const contactSection = document.getElementById('contact');
+  const messageField = contactForm?.elements?.message;
+
+  if (contactSection) {
+    contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (contactTopicEl) {
+    contactTopicEl.value = 'other';
+  }
+
+  if (messageField) {
+    messageField.value = dict.ventures.v1InquireTemplate;
+    messageField.classList.remove('is-invalid', 'is-shaking');
+    messageField.removeAttribute('aria-invalid');
+    messageField.classList.remove('is-prefilled');
+    void messageField.offsetWidth;
+    messageField.classList.add('is-prefilled');
+
+    if (prefillGlowTimer) clearTimeout(prefillGlowTimer);
+    prefillGlowTimer = setTimeout(() => {
+      messageField.classList.remove('is-prefilled');
+    }, 1600);
+
+    setTimeout(() => {
+      messageField.focus({ preventScroll: true });
+    }, 320);
+  }
+
+  showToast({
+    title: dict.ventures.v1InquireToastTitle,
+    subtitle: dict.ventures.v1InquireToastSubtitle,
+    type: 'success',
+    duration: 3400,
+  });
+}
+
+function jumpToProjectCard(projectId) {
+  if (activeProjectFilter !== 'all') {
+    applyProjectFilter('all');
+  }
+  const targetCard = document.getElementById(`project-${projectId}`);
+  if (targetCard) {
+    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    targetCard.classList.remove('is-target-highlight');
+    void targetCard.offsetWidth;
+    targetCard.classList.add('is-target-highlight');
+    setTimeout(() => targetCard.classList.remove('is-target-highlight'), 1800);
+  } else {
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 function renderVentures() {
   if (!venturesGridEl) return;
   venturesGridEl.innerHTML = '';
@@ -830,6 +979,32 @@ function renderVentures() {
 
     card.append(badge, title, desc);
 
+    if (Array.isArray(item.tagKeys) && item.tagKeys.length > 0) {
+      const tagsRow = document.createElement('div');
+      tagsRow.className = 'venture-tags';
+      item.tagKeys.forEach((tagKey) => {
+        const tag = document.createElement('span');
+        tag.className = 'venture-tag';
+        tag.dataset.i18n = tagKey;
+        tag.textContent = t(tagKey);
+        tagsRow.appendChild(tag);
+      });
+      card.appendChild(tagsRow);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'venture-actions';
+
+    if (item.ctaType === 'workshop') {
+      const workshopBtn = document.createElement('button');
+      workshopBtn.type = 'button';
+      workshopBtn.className = 'venture-link venture-action-btn';
+      workshopBtn.dataset.i18n = 'ventures.v1Cta';
+      workshopBtn.textContent = t('ventures.v1Cta');
+      workshopBtn.addEventListener('click', inquireAboutWorkshop);
+      actions.appendChild(workshopBtn);
+    }
+
     if (item.liveUrl) {
       const link = document.createElement('a');
       link.href = item.liveUrl;
@@ -838,7 +1013,24 @@ function renderVentures() {
       link.className = 'venture-link';
       link.dataset.i18n = 'ventures.visitSite';
       link.textContent = t('ventures.visitSite');
-      card.appendChild(link);
+      actions.appendChild(link);
+    }
+
+    if (item.projectId) {
+      const caseLink = document.createElement('a');
+      caseLink.href = `#project-${item.projectId}`;
+      caseLink.className = 'venture-secondary-link';
+      caseLink.dataset.i18n = 'ventures.viewCase';
+      caseLink.textContent = t('ventures.viewCase');
+      caseLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        jumpToProjectCard(item.projectId);
+      });
+      actions.appendChild(caseLink);
+    }
+
+    if (actions.childNodes.length > 0) {
+      card.appendChild(actions);
     }
 
     venturesGridEl.appendChild(card);
@@ -895,6 +1087,7 @@ function renderProjects() {
   PROJECTS.forEach((project) => {
     const projectTitle = t(project.titleKey);
     const card = document.createElement('article');
+    card.id = `project-${project.id}`;
     card.className = 'project-card';
     card.dataset.projectId = project.id;
     card.dataset.categories = project.categories.join(' ');
@@ -945,16 +1138,28 @@ function renderProjects() {
     const cardTop = document.createElement('div');
     cardTop.className = 'card-top';
 
+    const headingGroup = document.createElement('div');
+    headingGroup.className = 'project-heading-group';
+
+    if (project.categoryKey) {
+      const eyebrow = document.createElement('span');
+      eyebrow.className = 'project-category-eyebrow';
+      eyebrow.dataset.i18n = project.categoryKey;
+      eyebrow.textContent = t(project.categoryKey);
+      headingGroup.appendChild(eyebrow);
+    }
+
     const heading = document.createElement('h3');
     heading.dataset.i18n = project.titleKey;
     heading.textContent = projectTitle;
+    headingGroup.appendChild(heading);
 
     const status = document.createElement('span');
     status.className = `project-status ${project.statusTone}`;
     status.dataset.i18n = project.statusKey;
     status.textContent = t(project.statusKey);
 
-    cardTop.append(heading, status);
+    cardTop.append(headingGroup, status);
 
     const desc = document.createElement('p');
     desc.className = 'project-desc';
@@ -1113,7 +1318,10 @@ if (copyDirectEmailBtn) {
   copyDirectEmailBtn.addEventListener('click', handleCopyDirectEmail);
 }
 
-// ── Contact Info Sync ────────────────────────────────────────────────────────
+// ── Contact Info & Projects Repo Sync ────────────────────────────────────────
+if (projectsGithubLink) {
+  projectsGithubLink.href = CONTACT_CONFIG.githubRepos;
+}
 if (contactTimezoneEl) {
   contactTimezoneEl.textContent = CONTACT_CONFIG.timezone;
 }
@@ -1122,7 +1330,7 @@ if (directEmailLink) {
   directEmailLink.textContent = CONTACT_CONFIG.email;
 }
 
-// ── Avatar Lightbox Modal ────────────────────────────────────────────────────
+// ── Avatar & About Story Modals ──────────────────────────────────────────────
 if (avatarBtn) {
   avatarBtn.addEventListener('click', () => {
     const dict = getDict();
@@ -1140,6 +1348,26 @@ if (avatarBtn) {
         { label: 'LinkedIn ↗', href: CONTACT_CONFIG.linkedin },
       ],
       trigger: avatarBtn,
+    });
+  });
+}
+
+if (moreAboutBtn) {
+  moreAboutBtn.addEventListener('click', () => {
+    const dict = getDict();
+    openModal({
+      id: 'about-story-modal',
+      variant: 'story',
+      title: dict.hero.aboutModalTitle,
+      subtitle: dict.modal.role,
+      paragraphs: [dict.hero.letterP1, dict.hero.letterP2],
+      meta: dict.modal.location,
+      closeAria: dict.modal.closeAria,
+      links: [
+        { label: 'GitHub ↗', href: CONTACT_CONFIG.github },
+        { label: 'LinkedIn ↗', href: CONTACT_CONFIG.linkedin },
+      ],
+      trigger: moreAboutBtn,
     });
   });
 }
@@ -1539,7 +1767,7 @@ renderProjects();
 applyLanguage(currentLang, false);
 syncActiveNavLink();
 
-bindSpotlightListeners(document.querySelectorAll('.metric-card, .venture-card, .commercial-banner, .cert-card'));
+bindSpotlightListeners(document.querySelectorAll('.metric-card, .venture-card, .cert-card'));
 
 window.addEventListener('resize', syncAllSegmentedControls, { passive: true });
 if (document.fonts && typeof document.fonts.ready?.then === 'function') {

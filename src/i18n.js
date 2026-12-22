@@ -26,6 +26,8 @@ export const TRANSLATIONS = {
       bio: 'Diseño y construyo software Full-Stack, agentes de IA y automatizaciones de extremo a extremo para pymes, startups y equipos técnicos. Estudiante de Ingeniería en Tecnologías de Información en la UTN.',
       ctaProjects: 'Ver proyectos',
       ctaContact: 'Contactar',
+      ctaMoreAbout: 'Más sobre mí',
+      aboutModalTitle: 'Sobre Esteban Molina Meza',
       institution: 'Universidad Técnica Nacional de Costa Rica (UTN)',
       metrics: {
         m1Value: '6',
@@ -62,7 +64,7 @@ export const TRANSLATIONS = {
     skills: {
       eyebrow: 'STACK INTERACTIVO 3D',
       title: 'Habilidades Técnicas',
-      desktopHint: 'Explora con el cursor, haz clic o usa tu teclado físico (1-5, Q-T, A-G, Z-B)',
+      desktopHint: 'Explora con el cursor, haz clic, usa las flechas o tu teclado físico (1-5, Q-T, A-G, Z-B)',
       touchHint: 'Toca cualquier tecla 3D para explorar el stack técnico',
       stageAria: 'Teclado mecánico 3D interactivo de habilidades técnicas',
       hudDefaultBadge: 'JS',
@@ -123,6 +125,13 @@ export const TRANSLATIONS = {
       subheading: 'Formación universitaria en ingeniería, experiencia práctica en producción y credenciales técnicas.',
       experienceColumn: 'Experiencia',
       educationColumn: 'Educación',
+      legend: {
+        ariaLabel: 'Leyenda de la línea de tiempo',
+        currentRole: 'Rol actual',
+        independent: 'Independiente',
+        university: 'Universidad',
+        technical: 'Formación técnica',
+      },
       certsTitle: 'Certificaciones y formación técnica',
       certsLinkedinCta: 'Ver en LinkedIn ↗',
       certsFiltersAria: 'Filtrar credenciales por tipo',
@@ -198,11 +207,19 @@ export const TRANSLATIONS = {
       v1Title: 'Talleres de IA y Creación de Videojuegos',
       v1Desc:
         'Sesiones presenciales y prácticas en la Zona Norte de Costa Rica donde acompaño a emprendedores y estudiantes a adoptar herramientas de IA generativa y prototipado interactivo.',
+      v1TagModality: 'Presencial · Zona Norte',
+      v1TagFocus: 'Enfoque práctico',
+      v1Cta: 'Coordinar taller o charla →',
+      v1InquireTemplate:
+        'Hola Esteban, me interesa coordinar un taller práctico o charla sobre IA generativa o creación interactiva para nuestro equipo o institución.',
+      v1InquireToastTitle: 'Consulta de taller lista',
+      v1InquireToastSubtitle: 'Mensaje prellenado para coordinar taller o charla',
       v2Badge: 'COMERCIO ELECTRÓNICO · FUNDADOR',
       v2Title: 'Fragans Jão',
       v2Desc:
-        'Emprendimiento propio de fragancias y relojería en Costa Rica: identidad digital, operación comercial y experiencia de catálogo en línea orientada a conversión.',
+        'Emprendimiento propio enfocado en identidad de marca, posicionamiento digital y experiencia comercial en Costa Rica.',
       visitSite: 'Visitar tienda ↗',
+      viewCase: 'Ver ficha técnica ↓',
     },
     projects: {
       eyebrow: 'TRABAJO SELECCIONADO',
@@ -216,29 +233,35 @@ export const TRANSLATIONS = {
         security: 'Seguridad',
       },
       p1Title: 'Arkik Productions',
+      p1Category: 'Plataforma web',
       p1Status: 'En producción',
       p1Desc:
         'Plataforma web oficial con reservas en línea, cotizador dinámico, exportación de presupuestos en PDF y controles Zero-Trust.',
       p2Title: 'Vocdata.ai',
-      p2Status: 'Plataforma de IA',
+      p2Category: 'Plataforma de IA',
+      p2Status: 'Activo',
       p2Desc:
         'Plataforma B2B multilingüe de datos e inteligencia artificial diseñada con estética de vidrio líquido y foco en claridad ejecutiva.',
       p3Title: 'Signal Intelligence',
+      p3Category: 'Analítica 3D',
       p3Status: 'Desplegado',
       p3Desc:
         'Sistema Full-Stack de agregación y análisis de tendencias en tiempo real acompañado de visualización 3D interactiva.',
       p4Title: 'Sistema de Triaje Agrícola',
-      p4Status: 'Visión artificial',
+      p4Category: 'Visión artificial',
+      p4Status: 'Activo',
       p4Desc:
         'Diagnóstico fitopatológico asistido por visión por computadora para cultivos de banano y piña orientado a respuesta temprana.',
       p5Title: 'Agente Auditor de Seguridad',
-      p5Status: 'AppSec',
+      p5Category: 'AppSec',
+      p5Status: 'Activo',
       p5Desc:
         'Marco autónomo de auditoría y remediación de vulnerabilidades web con validación controlada y reversión segura en Git.',
       p6Title: 'Fragans Jão',
-      p6Status: 'Tienda en línea',
+      p6Category: 'Tienda en línea',
+      p6Status: 'En producción',
       p6Desc:
-        'Comercio electrónico de fragancias y relojería respaldado por Laravel, interfaz en Next.js y flujos operativos asistidos por IA.',
+        'Tienda en línea de fragancias y relojería construida con backend en Laravel, interfaz en Next.js y flujos operativos asistidos por IA.',
       attrs: {
         zeroTrust: 'Zero-Trust',
         bookingsPdf: 'Reservas y PDF',
@@ -246,8 +269,8 @@ export const TRANSLATIONS = {
         liquidGlass: 'Interfaz cristalina',
         realtime3d: 'Tiempo real 3D',
         trendAnalytics: 'Analítica de señales',
-        computerVision: 'Visión artificial',
         agriDiagnostics: 'Triaje agrícola',
+        earlyResponse: 'Respuesta temprana',
         appsecAudit: 'Auditoría OWASP',
         gitRollback: 'Reversión en Git',
         ecommerce: 'Comercio electrónico',
@@ -256,19 +279,12 @@ export const TRANSLATIONS = {
       githubLink: 'GitHub ↗',
       liveLink: 'Ver sitio ↗',
       inquireBtn: 'Consultar similar →',
+      exploreGithub: 'Explorar repositorios en GitHub ↗',
       inquireTemplate:
         'Hola Esteban, vi el proyecto "{project}" en tu portafolio y me interesa conversar sobre una solución similar para mi equipo o negocio.',
       inquireToastTitle: 'Consulta lista',
       inquireToastSubtitle: 'Mensaje prellenado sobre {project}',
       previewAlt: 'Vista previa del proyecto {project}',
-    },
-    commercial: {
-      eyebrow: 'COLABOREMOS',
-      title: '¿Tienes un proyecto o sistema en mente?',
-      subtitle:
-        'Desde aplicaciones web Full-Stack hasta agentes de IA, automatizaciones o auditorías de seguridad listas para producción.',
-      primaryCta: 'Hablemos',
-      secondaryCta: 'Explorar repositorios en GitHub ↗',
     },
     contact: {
       eyebrow: 'CONTACTO DIRECTO',
@@ -279,7 +295,7 @@ export const TRANSLATIONS = {
       locationValue: 'Ciudad Quesada, San Carlos, Costa Rica',
       timezoneLabel: 'Zona horaria',
       responseLabel: 'Tiempo de respuesta',
-      responseValue: 'Respuesta habitual en menos de 24 horas',
+      responseValue: 'Respuesta habitual < 24 h',
       directEmailLabel: 'Correo directo',
       copyDirectEmail: 'Copiar',
       copiedDirectEmail: 'Copiado',
@@ -316,6 +332,7 @@ export const TRANSLATIONS = {
     footer: {
       copyright:
         '© 2026 Esteban Molina Meza · CST · UTC-6 · Estudiante de Ingeniería en TI · Especialista en IA',
+      backToTop: 'Volver arriba ↑',
     },
     palette: {
       ariaLabel: 'Paleta de comandos rápida',
@@ -370,6 +387,8 @@ export const TRANSLATIONS = {
       bio: 'I design and ship Full-Stack software, AI agents, and end-to-end automations for SMBs, startups, and engineering teams. Information Technology Engineering student at UTN.',
       ctaProjects: 'View projects',
       ctaContact: 'Contact',
+      ctaMoreAbout: 'More about me',
+      aboutModalTitle: 'About Esteban Molina Meza',
       institution: 'National Technical University of Costa Rica (UTN)',
       metrics: {
         m1Value: '6',
@@ -406,7 +425,7 @@ export const TRANSLATIONS = {
     skills: {
       eyebrow: 'INTERACTIVE 3D STACK',
       title: 'Technical Skills',
-      desktopHint: 'Explore with your cursor, click keys, or press physical keys (1-5, Q-T, A-G, Z-B)',
+      desktopHint: 'Explore with your cursor, click keys, use arrow keys, or press physical keys (1-5, Q-T, A-G, Z-B)',
       touchHint: 'Tap any 3D keycap to inspect the technical stack',
       stageAria: 'Interactive 3D mechanical keyboard showcasing technical skills',
       hudDefaultBadge: 'JS',
@@ -467,6 +486,13 @@ export const TRANSLATIONS = {
       subheading: 'University engineering track, hands-on production delivery, and verified technical credentials.',
       experienceColumn: 'Experience',
       educationColumn: 'Education',
+      legend: {
+        ariaLabel: 'Timeline color legend',
+        currentRole: 'Current role',
+        independent: 'Independent',
+        university: 'University',
+        technical: 'Technical education',
+      },
       certsTitle: 'Certifications & technical training',
       certsLinkedinCta: 'View on LinkedIn ↗',
       certsFiltersAria: 'Filter credentials by type',
@@ -542,11 +568,19 @@ export const TRANSLATIONS = {
       v1Title: 'AI & Game Creation Workshops',
       v1Desc:
         'In-person hands-on workshops across Northern Costa Rica guiding entrepreneurs and students through generative AI workflows and interactive prototyping.',
+      v1TagModality: 'In-person · Northern Zone',
+      v1TagFocus: 'Hands-on format',
+      v1Cta: 'Coordinate workshop or talk →',
+      v1InquireTemplate:
+        'Hi Esteban, I would like to coordinate a hands-on workshop or talk on generative AI or interactive creation for our team or institution.',
+      v1InquireToastTitle: 'Workshop inquiry ready',
+      v1InquireToastSubtitle: 'Message prefilled for workshop or talk coordination',
       v2Badge: 'E-COMMERCE · FOUNDER',
       v2Title: 'Fragans Jão',
       v2Desc:
-        'Independent fragrance and watch venture in Costa Rica: digital identity, storefront operations, and a conversion-focused online catalog.',
+        'Founder-led venture focused on brand identity, digital positioning, and commercial customer experience in Costa Rica.',
       visitSite: 'Visit storefront ↗',
+      viewCase: 'View technical details ↓',
     },
     projects: {
       eyebrow: 'SELECTED WORK',
@@ -560,29 +594,35 @@ export const TRANSLATIONS = {
         security: 'Security',
       },
       p1Title: 'Arkik Productions',
+      p1Category: 'Web platform',
       p1Status: 'In production',
       p1Desc:
         'Official web platform featuring online bookings, dynamic quoting, PDF proposal exports, and Zero-Trust security controls.',
       p2Title: 'Vocdata.ai',
-      p2Status: 'AI platform',
+      p2Category: 'AI platform',
+      p2Status: 'Active',
       p2Desc:
         'Multilingual B2B data and artificial intelligence platform crafted with Liquid Glass aesthetics and executive clarity.',
       p3Title: 'Signal Intelligence',
+      p3Category: '3D analytics',
       p3Status: 'Deployed',
       p3Desc:
         'Full-Stack real-time trend aggregation and analytics platform paired with interactive 3D visualization.',
       p4Title: 'Agricultural Triage System',
-      p4Status: 'Computer vision',
+      p4Category: 'Computer vision',
+      p4Status: 'Active',
       p4Desc:
         'Computer-vision phytopathological diagnostics for banana and pineapple crops supporting rapid field triage.',
       p5Title: 'Security Auditor Agent',
-      p5Status: 'AppSec',
+      p5Category: 'AppSec',
+      p5Status: 'Active',
       p5Desc:
         'Autonomous web vulnerability auditing and remediation framework with controlled checks and safe Git rollback.',
       p6Title: 'Fragans Jão',
-      p6Status: 'Online store',
+      p6Category: 'Online store',
+      p6Status: 'In production',
       p6Desc:
-        'Online fragrance and watch storefront powered by a Laravel backend, Next.js interface, and AI-assisted operational workflows.',
+        'Online fragrance and watch storefront built with a Laravel backend, Next.js frontend, and AI-assisted operational workflows.',
       attrs: {
         zeroTrust: 'Zero-Trust',
         bookingsPdf: 'Bookings & PDF',
@@ -590,8 +630,8 @@ export const TRANSLATIONS = {
         liquidGlass: 'Liquid Glass UI',
         realtime3d: 'Real-time 3D',
         trendAnalytics: 'Signal analytics',
-        computerVision: 'Computer vision',
         agriDiagnostics: 'Crop triage',
+        earlyResponse: 'Early response',
         appsecAudit: 'OWASP auditing',
         gitRollback: 'Git rollback',
         ecommerce: 'E-commerce',
@@ -600,19 +640,12 @@ export const TRANSLATIONS = {
       githubLink: 'GitHub ↗',
       liveLink: 'Visit site ↗',
       inquireBtn: 'Inquire similar →',
+      exploreGithub: 'Explore repositories on GitHub ↗',
       inquireTemplate:
         'Hi Esteban, I saw "{project}" in your portfolio and would like to discuss building a similar solution for my team or business.',
       inquireToastTitle: 'Inquiry ready',
       inquireToastSubtitle: 'Message prefilled for {project}',
       previewAlt: 'Preview of {project}',
-    },
-    commercial: {
-      eyebrow: 'WORK WITH ME',
-      title: 'Have a project or system in mind?',
-      subtitle:
-        'From Full-Stack web platforms to production-ready AI agents, automations, and security audits.',
-      primaryCta: "Let's talk",
-      secondaryCta: 'Explore repositories on GitHub ↗',
     },
     contact: {
       eyebrow: 'DIRECT CONTACT',
@@ -623,7 +656,7 @@ export const TRANSLATIONS = {
       locationValue: 'Ciudad Quesada, San Carlos, Costa Rica',
       timezoneLabel: 'Time zone',
       responseLabel: 'Response time',
-      responseValue: 'Typical response in under 24 hours',
+      responseValue: 'Typical response < 24 h',
       directEmailLabel: 'Direct email',
       copyDirectEmail: 'Copy',
       copiedDirectEmail: 'Copied',
@@ -660,6 +693,7 @@ export const TRANSLATIONS = {
     footer: {
       copyright:
         '© 2026 Esteban Molina Meza · CST · UTC-6 · IT Engineering Student · AI Specialist',
+      backToTop: 'Back to top ↑',
     },
     palette: {
       ariaLabel: 'Quick command palette',

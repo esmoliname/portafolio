@@ -79,7 +79,7 @@
         <div class="avatar-row">
           <button type="button" id="avatar-btn" class="avatar-btn" aria-label="Ampliar fotografía de Esteban Molina Meza"
             data-i18n-aria="hero.avatarAria">
-            <img src="./avatar-esteban.jpg" alt="Esteban Molina Meza" class="avatar-img" width="80" height="80" />
+            <img src="./avatar-esteban.jpg" alt="Esteban Molina Meza" class="avatar-img" width="68" height="68" />
           </button>
           <span class="status-badge">
             <span class="status-dot" aria-hidden="true"></span>
@@ -97,6 +97,9 @@
         <div class="hero-ctas">
           <a href="#projects" class="cta-btn cta-btn-primary" data-i18n="hero.ctaProjects">Ver proyectos</a>
           <a href="#contact" class="cta-btn cta-btn-secondary" data-i18n="hero.ctaContact">Contactar</a>
+          <button type="button" id="more-about-btn" class="cta-btn cta-btn-ghost" data-i18n="hero.ctaMoreAbout">
+            Más sobre mí
+          </button>
         </div>
 
         <div id="hero-metrics" class="hero-metrics" aria-label="Indicadores clave"></div>
@@ -107,22 +110,8 @@
         <div id="services-grid" class="services-grid"></div>
       </div>
 
-      <article class="letter-card reveal">
-        <p data-i18n="hero.letterP1">
-          ¡Hola! Soy Esteban, estudiante de ingeniería y desarrollador enfocado en construir software confiable con
-          impacto tangible. Desde muy joven me apasiona resolver problemas complejos de forma creativa y aplicar el
-          código para mejorar procesos reales.
-        </p>
-        <p data-i18n="hero.letterP2">
-          Trabajo en la intersección entre desarrollo Full-Stack, Inteligencia Artificial aplicada y seguridad web. Mi
-          enfoque combina arquitectura limpia, automatización responsable y entregas iterativas que generen valor
-          medible.
-        </p>
-      </article>
-
-      <div class="connect-block reveal">
-        <span class="connect-label" data-i18n="hero.connectLabel">Conecta conmigo</span>
-        <div id="hero-connect-row" class="connect-row"></div>
+      <div class="connect-block hero-dock-block reveal">
+        <div id="hero-connect-row" class="connect-row hero-social-dock"></div>
       </div>
     </section>
 
@@ -131,7 +120,7 @@
         <span class="section-eyebrow" data-i18n="skills.eyebrow">STACK INTERACTIVO 3D</span>
         <h2 class="section-heading" data-i18n="skills.title">Habilidades Técnicas</h2>
         <p class="skills-hint skills-hint-desktop" data-i18n="skills.desktopHint">
-          Explora con el cursor, haz clic o usa tu teclado físico (1-5, Q-T, A-G, Z-B)
+          Explora con el cursor, haz clic, usa las flechas o tu teclado físico (1-5, Q-T, A-G, Z-B)
         </p>
         <p class="skills-hint skills-hint-touch" data-i18n="skills.touchHint">
           Toca cualquier tecla 3D para explorar el stack técnico
@@ -162,7 +151,7 @@
         </div>
       </header>
 
-      <div id="keyboard-stage" class="keyboard-stage" role="img"
+      <div id="keyboard-stage" class="keyboard-stage" role="img" tabindex="0"
         aria-label="Teclado mecánico 3D interactivo de habilidades técnicas" data-i18n-aria="skills.stageAria">
         <canvas id="webgl"></canvas>
       </div>
@@ -179,20 +168,40 @@
         </p>
       </header>
 
+      <ul class="timeline-legend reveal" aria-label="Leyenda de la línea de tiempo"
+        data-i18n-aria="experience.legend.ariaLabel">
+        <li class="timeline-legend-item">
+          <span class="timeline-legend-dot dot-violet" aria-hidden="true"></span>
+          <span data-i18n="experience.legend.currentRole">Rol actual</span>
+        </li>
+        <li class="timeline-legend-item">
+          <span class="timeline-legend-dot dot-emerald" aria-hidden="true"></span>
+          <span data-i18n="experience.legend.independent">Independiente</span>
+        </li>
+        <li class="timeline-legend-item">
+          <span class="timeline-legend-dot dot-indigo" aria-hidden="true"></span>
+          <span data-i18n="experience.legend.university">Universidad</span>
+        </li>
+        <li class="timeline-legend-item">
+          <span class="timeline-legend-dot dot-sky" aria-hidden="true"></span>
+          <span data-i18n="experience.legend.technical">Formación técnica</span>
+        </li>
+      </ul>
+
       <div class="trajectory-columns reveal">
         <div class="trajectory-col">
           <h3 class="subsection-label" data-i18n="experience.experienceColumn">Experiencia</h3>
           <ol id="experience-timeline" class="timeline"></ol>
-        </div>
-
-        <div class="trajectory-col">
-          <h3 class="subsection-label" data-i18n="experience.educationColumn">Educación</h3>
-          <ol id="education-timeline" class="timeline"></ol>
 
           <aside id="languages-card" class="languages-card" aria-labelledby="languages-heading">
             <h4 id="languages-heading" class="languages-title" data-i18n="experience.languagesTitle">Idiomas</h4>
             <div id="languages-list" class="languages-list"></div>
           </aside>
+        </div>
+
+        <div class="trajectory-col">
+          <h3 class="subsection-label" data-i18n="experience.educationColumn">Educación</h3>
+          <ol id="education-timeline" class="timeline"></ol>
         </div>
       </div>
 
@@ -259,23 +268,12 @@
 
       <div id="projects-grid" class="projects-grid reveal"></div>
 
-      <aside class="commercial-banner reveal" aria-labelledby="commercial-heading">
-        <div class="commercial-copy">
-          <span class="section-eyebrow" data-i18n="commercial.eyebrow">COLABOREMOS</span>
-          <h3 id="commercial-heading" data-i18n="commercial.title">¿Tienes un proyecto o sistema en mente?</h3>
-          <p data-i18n="commercial.subtitle">
-            Desde aplicaciones web Full-Stack hasta agentes de IA, automatizaciones o auditorías de seguridad listas
-            para producción.
-          </p>
-        </div>
-        <div class="commercial-ctas">
-          <a href="#contact" class="cta-btn cta-btn-primary" data-i18n="commercial.primaryCta">Hablemos</a>
-          <a href="https://github.com/esmoliname?tab=repositories" target="_blank" rel="noreferrer"
-            class="cta-btn cta-btn-secondary" data-i18n="commercial.secondaryCta">
-            Explorar repositorios en GitHub ↗
-          </a>
-        </div>
-      </aside>
+      <div class="projects-closing reveal">
+        <a id="projects-github-link" href="https://github.com/esmoliname?tab=repositories" target="_blank"
+          rel="noreferrer" class="projects-github-link" data-i18n="projects.exploreGithub">
+          Explorar repositorios en GitHub ↗
+        </a>
+      </div>
     </section>
 
     <section id="contact" class="section contact-section">
@@ -317,7 +315,7 @@
               </span>
               <div>
                 <span class="meta-label" data-i18n="contact.responseLabel">Tiempo de respuesta</span>
-                <p class="meta-value" data-i18n="contact.responseValue">Respuesta habitual en menos de 24 horas</p>
+                <p class="meta-value" data-i18n="contact.responseValue">Respuesta habitual &lt; 24 h</p>
               </div>
             </div>
 
@@ -385,10 +383,18 @@
       </div>
 
       <footer class="site-footer reveal">
-        <div id="footer-socials" class="footer-socials"></div>
-        <p data-i18n="footer.copyright">
-          © 2026 Esteban Molina Meza · CST · UTC-6 · Estudiante de Ingeniería en TI · Especialista en IA
-        </p>
+        <div class="footer-inner">
+          <div class="footer-brand-copy">
+            <span class="footer-monogram" aria-hidden="true">EM</span>
+            <p data-i18n="footer.copyright">
+              © 2026 Esteban Molina Meza · CST · UTC-6 · Estudiante de Ingeniería en TI · Especialista en IA
+            </p>
+          </div>
+          <div class="footer-actions">
+            <div id="footer-socials" class="footer-socials"></div>
+            <a href="#about" class="footer-top-link" data-i18n="footer.backToTop">Volver arriba ↑</a>
+          </div>
+        </div>
       </footer>
     </section>
   </main>

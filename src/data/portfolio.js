@@ -294,6 +294,10 @@ export const IMPACT = [
     badgeTone: 'status-emerald',
     titleKey: 'ventures.v1Title',
     descKey: 'ventures.v1Desc',
+    tagKeys: ['ventures.v1TagModality', 'ventures.v1TagFocus'],
+    ctaType: 'workshop',
+    contactTopic: 'other',
+    projectId: null,
     liveUrl: null,
     repoUrl: null,
   },
@@ -303,6 +307,10 @@ export const IMPACT = [
     badgeTone: 'status-violet',
     titleKey: 'ventures.v2Title',
     descKey: 'ventures.v2Desc',
+    tagKeys: [],
+    ctaType: 'venture',
+    contactTopic: null,
+    projectId: 'p6',
     liveUrl: 'https://fragans-jao.vercel.app',
     repoUrl: null,
   },
@@ -311,12 +319,13 @@ export const IMPACT = [
 /**
  * 6 production & technical systems.
  * Only verified public URLs are included; pending links & screenshots stay `null`.
- * @type {Array<{id: string, titleKey: string, descKey: string, statusKey: string, statusTone: string, categories: string[], techStack: string[], attributeKeys: string[], repoUrl: string|null, liveUrl: string|null, image: string|null, visualType: string}>}
+ * @type {Array<{id: string, titleKey: string, categoryKey: string, descKey: string, statusKey: string, statusTone: string, categories: string[], techStack: string[], attributeKeys: string[], repoUrl: string|null, liveUrl: string|null, image: string|null, visualType: string, defaultTopic: string}>}
  */
 export const PROJECTS = [
   {
     id: 'p1',
     titleKey: 'projects.p1Title',
+    categoryKey: 'projects.p1Category',
     descKey: 'projects.p1Desc',
     statusKey: 'projects.p1Status',
     statusTone: 'status-emerald',
@@ -332,6 +341,7 @@ export const PROJECTS = [
   {
     id: 'p2',
     titleKey: 'projects.p2Title',
+    categoryKey: 'projects.p2Category',
     descKey: 'projects.p2Desc',
     statusKey: 'projects.p2Status',
     statusTone: 'status-indigo',
@@ -347,6 +357,7 @@ export const PROJECTS = [
   {
     id: 'p3',
     titleKey: 'projects.p3Title',
+    categoryKey: 'projects.p3Category',
     descKey: 'projects.p3Desc',
     statusKey: 'projects.p3Status',
     statusTone: 'status-emerald',
@@ -362,12 +373,13 @@ export const PROJECTS = [
   {
     id: 'p4',
     titleKey: 'projects.p4Title',
+    categoryKey: 'projects.p4Category',
     descKey: 'projects.p4Desc',
     statusKey: 'projects.p4Status',
     statusTone: 'status-violet',
     categories: ['ai', 'fullstack'],
     techStack: ['Next.js', 'Gemini Vision'],
-    attributeKeys: ['projects.attrs.computerVision', 'projects.attrs.agriDiagnostics'],
+    attributeKeys: ['projects.attrs.agriDiagnostics', 'projects.attrs.earlyResponse'],
     repoUrl: 'https://github.com/esmoliname/Sistema-de-Triaje-Agr-cola',
     liveUrl: null,
     image: null,
@@ -377,6 +389,7 @@ export const PROJECTS = [
   {
     id: 'p5',
     titleKey: 'projects.p5Title',
+    categoryKey: 'projects.p5Category',
     descKey: 'projects.p5Desc',
     statusKey: 'projects.p5Status',
     statusTone: 'status-indigo',
@@ -392,9 +405,10 @@ export const PROJECTS = [
   {
     id: 'p6',
     titleKey: 'projects.p6Title',
+    categoryKey: 'projects.p6Category',
     descKey: 'projects.p6Desc',
     statusKey: 'projects.p6Status',
-    statusTone: 'status-violet',
+    statusTone: 'status-emerald',
     categories: ['ai', 'fullstack'],
     techStack: ['Laravel', 'Next.js'],
     attributeKeys: ['projects.attrs.ecommerce', 'projects.attrs.aiWorkflows'],

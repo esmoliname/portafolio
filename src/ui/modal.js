@@ -48,11 +48,13 @@ export function closeModal() {
 }
 
 /**
- * Open a reusable lightbox modal.
+ * Open a reusable lightbox or editorial story modal.
  * @param {{
  *   id?: string,
+ *   variant?: string,
  *   title?: string,
  *   subtitle?: string,
+ *   paragraphs?: string[],
  *   meta?: string,
  *   imageSrc?: string,
  *   imageAlt?: string,
@@ -72,8 +74,10 @@ export function openModal(options = {}) {
 
   const {
     id = 'lightbox-modal',
+    variant = '',
     title = '',
     subtitle = '',
+    paragraphs = [],
     meta = '',
     imageSrc = '',
     imageAlt = title,
@@ -86,14 +90,14 @@ export function openModal(options = {}) {
 
   const overlay = document.createElement('div');
   overlay.id = id;
-  overlay.className = 'avatar-modal ui-lightbox';
+  overlay.className = `avatar-modal ui-lightbox${variant ? ` ui-lightbox-${variant}` : ''}`;
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-labelledby', `${id}-title`);
   overlay.setAttribute('aria-hidden', 'false');
 
   const card = document.createElement('div');
-  card.className = 'avatar-modal-card ui-lightbox-card';
+  card.className = `avatar-modal-card ui-lightbox-card${variant ? ` ui-lightbox-card-${variant}` : ''}`;
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
@@ -139,6 +143,18 @@ export function openModal(options = {}) {
     role.className = 'modal-role';
     role.textContent = subtitle;
     caption.appendChild(role);
+  }
+
+  if (Array.isArray(paragraphs) && paragraphs.length > 0) {
+    const body = document.createElement('div');
+    body.className = 'modal-story-body';
+    for (const text of paragraphs) {
+      if (!text) continue;
+      const p = document.createElement('p');
+      p.textContent = text;
+      body.appendChild(p);
+    }
+    caption.appendChild(body);
   }
 
   if (meta) {
