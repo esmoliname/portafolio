@@ -14,7 +14,9 @@ import {
   EXPERIENCE,
   EDUCATION,
   LANGUAGES,
+  CERTIFICATION_GROUPS,
   CERTIFICATIONS,
+  CONTACT_TOPICS,
   IMPACT,
   PROJECTS,
 } from './data/portfolio.js';
@@ -38,6 +40,7 @@ if (import.meta.env.DEV) {
 // ── State ────────────────────────────────────────────────────────────────────
 let currentLang = getStoredLanguage();
 let activeProjectFilter = 'all';
+let activeCertFilter = 'all';
 let emailCopyTimer = null;
 let directEmailCopyTimer = null;
 let submitResetTimer = null;
@@ -258,7 +261,9 @@ const specialtiesGridEl = document.getElementById('specialties-grid');
 const experienceTimelineEl = document.getElementById('experience-timeline');
 const educationTimelineEl = document.getElementById('education-timeline');
 const languagesListEl = document.getElementById('languages-list');
-const certsGridEl = document.getElementById('certs-grid');
+const certsLinkedinLink = document.getElementById('certs-linkedin-link');
+const certFiltersEl = document.getElementById('cert-filters');
+const certsGroupsEl = document.getElementById('certs-groups');
 const venturesGridEl = document.getElementById('ventures-grid');
 const projectFiltersEl = document.getElementById('project-filters');
 const filterTabs = document.querySelectorAll('.filter-tab');
@@ -267,6 +272,7 @@ const contactTimezoneEl = document.getElementById('contact-timezone');
 const directEmailLink = document.getElementById('direct-email-link');
 const copyDirectEmailBtn = document.getElementById('copy-direct-email-btn');
 const contactProfileLinksEl = document.getElementById('contact-profile-links');
+const contactTopicEl = document.getElementById('contact-topic');
 const contactForm = document.getElementById('contact-form');
 const formStatus = document.getElementById('form-status');
 const submitBtn = contactForm.querySelector('.submit-btn');
@@ -290,6 +296,7 @@ function syncSegmentedIndicator(container) {
 
 function syncAllSegmentedControls() {
   syncSegmentedIndicator(langSwitcher);
+  syncSegmentedIndicator(certFiltersEl);
   syncSegmentedIndicator(projectFiltersEl);
 }
 
@@ -428,6 +435,51 @@ function highlightSpecialtyCard(index) {
   });
 }
 
+// ── Minimalist Issuer & Institution SVG Badges ───────────────────────────────
+function createUtnLogoSvg(label = 'UTN') {
+  return `
+    <svg class="edu-logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="2" y="2" width="44" height="44" rx="11" fill="#f5f5f7" stroke="rgba(15,23,42,0.12)" stroke-width="1.2"/>
+      <rect x="9" y="11" width="30" height="3.2" rx="1.6" fill="#1d4ed8"/>
+      <text x="24" y="30.5" text-anchor="middle" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" letter-spacing="-0.03em">${label}</text>
+      <rect x="14" y="35.5" width="20" height="2" rx="1" fill="#64748b" opacity="0.55"/>
+    </svg>`;
+}
+
+const ISSUER_ICONS = {
+  'microsoft-github': `
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="8" height="8" rx="1.6" fill="#a78bfa"/>
+      <rect x="13" y="3" width="8" height="8" rx="1.6" fill="#34d399"/>
+      <rect x="3" y="13" width="8" height="8" rx="1.6" fill="#38bdf8"/>
+      <rect x="13" y="13" width="8" height="8" rx="1.6" fill="#fafafa" fill-opacity="0.85"/>
+    </svg>`,
+  anthropic: `
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M8.6 18L13.1 6h2.2L19.8 18h-2.3l-1-2.9h-4.6L10.9 18H8.6Zm4-4.9h3.2L14.2 8.4l-1.6 4.7Z" fill="#fafafa"/>
+      <path d="M4.2 18L8.7 6h2.1L6.3 18H4.2Z" fill="#a78bfa"/>
+    </svg>`,
+  ibm: `
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 7.2h16M4 10.4h16M6.5 13.6h11M4 16.8h16" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+  cisco: `
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 14v-2M8 15V9M12 16V7M16 15V9M20 14v-2" stroke="#34d399" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>`,
+  aws: `
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7.5 13.5h9a3 3 0 0 0 .3-5.98A4.6 4.6 0 0 0 8 6.8a3.4 3.4 0 0 0-.5 6.7Z" stroke="#fafafa" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M5.5 16.8c3.6 2.2 9.4 2.2 13 0" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`,
+  daxus: `
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="13" width="3.5" height="6" rx="1" fill="#a78bfa"/>
+      <rect x="10.25" y="9" width="3.5" height="10" rx="1" fill="#38bdf8"/>
+      <rect x="16.5" y="5" width="3.5" height="14" rx="1" fill="#34d399"/>
+    </svg>`,
+};
+
 function buildTimelineItem(item) {
   const li = document.createElement('li');
   li.className = 'timeline-item';
@@ -436,23 +488,43 @@ function buildTimelineItem(item) {
   node.className = `timeline-node${item.nodeClass ? ` ${item.nodeClass}` : ''}`;
   node.setAttribute('aria-hidden', 'true');
 
+  const hasLogoSlot = Boolean(item.logoSrc || item.logoBadge);
   const article = document.createElement('article');
-  article.className = 'timeline-card';
+  article.className = `timeline-card${hasLogoSlot ? ' timeline-card-with-logo' : ''}`;
+
+  if (hasLogoSlot) {
+    const logoSlot = document.createElement('div');
+    logoSlot.className = 'edu-logo-slot';
+    if (item.logoSrc) {
+      const img = document.createElement('img');
+      img.src = item.logoSrc;
+      img.alt = item.logoAltKey ? t(item.logoAltKey) : '';
+      img.className = 'edu-logo-img';
+      img.loading = 'lazy';
+      logoSlot.appendChild(img);
+    } else {
+      logoSlot.innerHTML = createUtnLogoSvg(item.logoBadge);
+    }
+    article.appendChild(logoSlot);
+  }
+
+  const contentWrap = document.createElement('div');
+  contentWrap.className = 'timeline-card-body';
 
   const meta = document.createElement('div');
-  meta.className = 'timeline-meta';
-
-  const date = document.createElement('span');
-  date.className = 'timeline-date';
-  date.dataset.i18n = item.dateKey;
-  date.textContent = t(item.dateKey);
+  meta.className = 'timeline-meta timeline-meta-split';
 
   const org = document.createElement('span');
   org.className = 'timeline-org';
   org.dataset.i18n = item.orgKey;
   org.textContent = t(item.orgKey);
 
-  meta.append(date, org);
+  const date = document.createElement('span');
+  date.className = 'timeline-date';
+  date.dataset.i18n = item.dateKey;
+  date.textContent = t(item.dateKey);
+
+  meta.append(org, date);
 
   const heading = document.createElement('h4');
   heading.dataset.i18n = item.titleKey;
@@ -462,16 +534,17 @@ function buildTimelineItem(item) {
   desc.dataset.i18n = item.descKey;
   desc.textContent = t(item.descKey);
 
-  article.append(meta, heading, desc);
+  contentWrap.append(meta, heading, desc);
 
   if (item.focusKey) {
     const focus = document.createElement('p');
     focus.className = 'timeline-focus';
     focus.dataset.i18n = item.focusKey;
     focus.textContent = t(item.focusKey);
-    article.appendChild(focus);
+    contentWrap.appendChild(focus);
   }
 
+  article.appendChild(contentWrap);
   li.append(node, article);
   return li;
 }
@@ -511,75 +584,226 @@ function renderTrajectory() {
   }
 }
 
-function renderCertifications() {
-  if (!certsGridEl) return;
-  certsGridEl.innerHTML = '';
+const CERT_KIND_META = {
+  certification: {
+    i18nKey: 'experience.certKindCertification',
+    filterKey: 'experience.certFilters.certification',
+    badgeClass: 'is-certification',
+  },
+  badge: {
+    i18nKey: 'experience.certKindBadge',
+    filterKey: 'experience.certFilters.badge',
+    badgeClass: 'is-badge',
+  },
+  training: {
+    i18nKey: 'experience.certKindTraining',
+    filterKey: 'experience.certFilters.training',
+    badgeClass: 'is-training',
+  },
+};
 
-  CERTIFICATIONS.forEach((cert) => {
-    const isCert = cert.kind === 'certification';
-    const card = document.createElement('article');
-    card.className = `cert-pill ${isCert ? 'cert-kind-certification' : 'cert-kind-training'}`;
+function renderCertFilters() {
+  if (!certFiltersEl) return;
+  const availableKinds = ['certification', 'badge', 'training'].filter((kind) =>
+    CERTIFICATIONS.some((c) => c.kind === kind)
+  );
+  const filterSpecs = [
+    { value: 'all', labelKey: 'experience.certFilters.all' },
+    ...availableKinds.map((kind) => ({ value: kind, labelKey: CERT_KIND_META[kind].filterKey })),
+  ];
 
-    const icon = document.createElement('span');
-    icon.className = 'cert-check';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = isCert ? '✓' : '◆';
+  certFiltersEl.innerHTML = '<span class="segmented-indicator" aria-hidden="true"></span>';
 
-    const info = document.createElement('div');
-    info.className = 'cert-info';
-
-    const topRow = document.createElement('div');
-    topRow.className = 'cert-top-row';
-
-    const kindBadge = document.createElement('span');
-    kindBadge.className = `cert-kind-badge ${isCert ? 'is-certification' : 'is-training'}`;
-    kindBadge.dataset.i18n = isCert ? 'experience.certKindCertification' : 'experience.certKindTraining';
-    kindBadge.textContent = t(kindBadge.dataset.i18n);
-    topRow.appendChild(kindBadge);
-
-    if (cert.date) {
-      const dateEl = document.createElement('span');
-      dateEl.className = 'cert-date';
-      dateEl.textContent = cert.date;
-      topRow.appendChild(dateEl);
-    }
-
-    const title = document.createElement('strong');
-    title.dataset.i18n = cert.titleKey;
-    title.textContent = t(cert.titleKey);
-
-    const issuer = document.createElement('span');
-    issuer.className = 'cert-issuer';
-    issuer.dataset.i18n = cert.issuerKey;
-    issuer.textContent = t(cert.issuerKey);
-
-    info.append(topRow, title, issuer);
-
-    if (cert.credentialId || cert.verifyUrl) {
-      const metaRow = document.createElement('div');
-      metaRow.className = 'cert-extra';
-      if (cert.credentialId) {
-        const idEl = document.createElement('span');
-        idEl.className = 'cert-credential-id';
-        idEl.textContent = `ID: ${cert.credentialId}`;
-        metaRow.appendChild(idEl);
-      }
-      if (cert.verifyUrl) {
-        const link = document.createElement('a');
-        link.href = cert.verifyUrl;
-        link.target = '_blank';
-        link.rel = 'noreferrer';
-        link.className = 'cert-verify-link';
-        link.dataset.i18n = 'experience.certVerifyLabel';
-        link.textContent = t('experience.certVerifyLabel');
-        metaRow.appendChild(link);
-      }
-      info.appendChild(metaRow);
-    }
-
-    card.append(icon, info);
-    certsGridEl.appendChild(card);
+  filterSpecs.forEach((spec) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `cert-filter-tab segmented-option${spec.value === activeCertFilter ? ' is-active' : ''}`;
+    btn.dataset.certFilter = spec.value;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(spec.value === activeCertFilter));
+    btn.dataset.i18n = spec.labelKey;
+    btn.textContent = t(spec.labelKey);
+    btn.addEventListener('click', () => applyCertFilter(spec.value));
+    certFiltersEl.appendChild(btn);
   });
+}
+
+function applyCertFilter(kind) {
+  activeCertFilter = kind || 'all';
+
+  certFiltersEl?.querySelectorAll('.cert-filter-tab').forEach((tab) => {
+    const active = tab.dataset.certFilter === activeCertFilter;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+
+  certsGroupsEl?.querySelectorAll('.cert-group').forEach((groupEl) => {
+    let visibleCount = 0;
+    groupEl.querySelectorAll('.cert-card').forEach((card) => {
+      const match = activeCertFilter === 'all' || card.dataset.certKind === activeCertFilter;
+      card.classList.toggle('is-filtered-out', !match);
+      if (match) visibleCount += 1;
+    });
+    const countEl = groupEl.querySelector('.cert-group-count');
+    if (countEl) {
+      countEl.textContent = String(visibleCount);
+    }
+    groupEl.classList.toggle('is-filtered-out', visibleCount === 0);
+  });
+
+  syncSegmentedIndicator(certFiltersEl);
+}
+
+function renderCertifications() {
+  if (certsLinkedinLink) {
+    certsLinkedinLink.href = CONTACT_CONFIG.linkedin;
+  }
+
+  renderCertFilters();
+
+  if (!certsGroupsEl) return;
+  certsGroupsEl.innerHTML = '';
+
+  CERTIFICATION_GROUPS.forEach((group) => {
+    const items = CERTIFICATIONS.filter((cert) => cert.category === group.id);
+    if (items.length === 0) return;
+
+    const section = document.createElement('section');
+    section.className = 'cert-group';
+    section.dataset.certGroup = group.id;
+
+    const header = document.createElement('div');
+    header.className = 'cert-group-header';
+
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'cert-group-titles';
+
+    const title = document.createElement('h4');
+    title.className = 'cert-group-title';
+    title.dataset.i18n = group.titleKey;
+    title.textContent = t(group.titleKey);
+
+    const subtitle = document.createElement('p');
+    subtitle.className = 'cert-group-subtitle';
+    subtitle.dataset.i18n = group.subtitleKey;
+    subtitle.textContent = t(group.subtitleKey);
+
+    titleWrap.append(title, subtitle);
+
+    const counter = document.createElement('span');
+    counter.className = 'cert-group-count';
+    counter.textContent = String(items.length);
+
+    header.append(titleWrap, counter);
+
+    const grid = document.createElement('div');
+    grid.className = 'cert-group-grid';
+
+    items.forEach((cert) => {
+      const kindMeta = CERT_KIND_META[cert.kind] || CERT_KIND_META.training;
+      const card = document.createElement('article');
+      card.className = `cert-pill cert-card cert-kind-${cert.kind}`;
+      card.dataset.certId = cert.id;
+      card.dataset.certKind = cert.kind;
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'cert-issuer-icon';
+      iconWrap.setAttribute('aria-hidden', 'true');
+      iconWrap.innerHTML = ISSUER_ICONS[cert.issuerIcon] || ISSUER_ICONS.daxus;
+
+      const info = document.createElement('div');
+      info.className = 'cert-info';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'cert-top-row';
+
+      const kindBadge = document.createElement('span');
+      kindBadge.className = `cert-kind-badge ${kindMeta.badgeClass}`;
+      kindBadge.dataset.i18n = kindMeta.i18nKey;
+      kindBadge.textContent = t(kindMeta.i18nKey);
+      topRow.appendChild(kindBadge);
+
+      if (cert.date) {
+        const dateEl = document.createElement('span');
+        dateEl.className = 'cert-date';
+        dateEl.textContent = cert.date;
+        topRow.appendChild(dateEl);
+      }
+
+      const certTitle = document.createElement('strong');
+      certTitle.dataset.i18n = cert.titleKey;
+      certTitle.textContent = t(cert.titleKey);
+
+      const issuer = document.createElement('span');
+      issuer.className = 'cert-issuer';
+      issuer.dataset.i18n = cert.issuerKey;
+      issuer.textContent = t(cert.issuerKey);
+
+      info.append(topRow, certTitle, issuer);
+
+      if (cert.credentialId || cert.verifyUrl) {
+        const footerRow = document.createElement('div');
+        footerRow.className = 'cert-extra';
+        if (cert.credentialId) {
+          const idWrap = document.createElement('span');
+          idWrap.className = 'cert-credential-id';
+
+          const idLabel = document.createElement('span');
+          idLabel.dataset.i18n = 'experience.certIdLabel';
+          idLabel.textContent = t('experience.certIdLabel');
+
+          const idValue = document.createElement('code');
+          idValue.textContent = cert.credentialId;
+
+          idWrap.append(idLabel, ': ', idValue);
+          footerRow.appendChild(idWrap);
+        }
+        if (cert.verifyUrl) {
+          const link = document.createElement('a');
+          link.href = cert.verifyUrl;
+          link.target = '_blank';
+          link.rel = 'noreferrer';
+          link.className = 'cert-verify-link';
+          link.dataset.i18n = 'experience.certVerifyLabel';
+          link.textContent = t('experience.certVerifyLabel');
+          footerRow.appendChild(link);
+        }
+        info.appendChild(footerRow);
+      }
+
+      card.append(iconWrap, info);
+      grid.appendChild(card);
+    });
+
+    section.append(header, grid);
+    certsGroupsEl.appendChild(section);
+  });
+
+  applyCertFilter(activeCertFilter);
+}
+
+function renderContactTopics() {
+  if (!contactTopicEl) return;
+  const previousValue = contactTopicEl.value;
+  contactTopicEl.innerHTML = '';
+
+  const placeholderOpt = document.createElement('option');
+  placeholderOpt.value = '';
+  placeholderOpt.dataset.i18n = 'contact.topicPlaceholder';
+  placeholderOpt.textContent = t('contact.topicPlaceholder');
+  contactTopicEl.appendChild(placeholderOpt);
+
+  CONTACT_TOPICS.forEach((topic) => {
+    const opt = document.createElement('option');
+    opt.value = topic.value;
+    opt.dataset.i18n = topic.labelKey;
+    opt.textContent = t(topic.labelKey);
+    contactTopicEl.appendChild(opt);
+  });
+
+  if (previousValue) {
+    contactTopicEl.value = previousValue;
+  }
 }
 
 function renderVentures() {
@@ -632,6 +856,10 @@ function inquireAboutProject(projectId) {
 
   if (contactSection) {
     contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (contactTopicEl && project.defaultTopic) {
+    contactTopicEl.value = project.defaultTopic;
   }
 
   if (messageField) {
@@ -1159,10 +1387,14 @@ contactForm.addEventListener('submit', async (event) => {
   const dict = getDict();
   const nameField = contactForm.elements.fullName;
   const emailField = contactForm.elements.email;
+  const topicField = contactForm.elements.topic;
   const messageField = contactForm.elements.message;
 
   const senderName = nameField.value.trim();
   const senderEmail = emailField.value.trim();
+  const selectedTopicValue = topicField ? topicField.value : '';
+  const selectedTopicObj = CONTACT_TOPICS.find((item) => item.value === selectedTopicValue);
+  const selectedTopicLabel = selectedTopicObj ? t(selectedTopicObj.labelKey) : '';
   const senderMessage = messageField.value.trim();
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail);
 
@@ -1193,7 +1425,12 @@ contactForm.addEventListener('submit', async (event) => {
       const response = await fetch(CONTACT_CONFIG.formEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: senderName, email: senderEmail, message: senderMessage }),
+        body: JSON.stringify({
+          name: senderName,
+          email: senderEmail,
+          topic: selectedTopicLabel || null,
+          message: senderMessage,
+        }),
       });
       if (!response.ok) throw new Error('Form submission failed');
 
@@ -1214,9 +1451,14 @@ contactForm.addEventListener('submit', async (event) => {
       return;
     }
   } else {
-    const subject = encodeURIComponent(formatTemplate(dict.contact.mailtoSubject, { name: senderName }));
-    const body = encodeURIComponent(`${senderName} <${senderEmail}>\n\n${senderMessage}`);
+    const rawSubject = selectedTopicLabel
+      ? formatTemplate(dict.contact.mailtoSubjectWithTopic, { topic: selectedTopicLabel, name: senderName })
+      : formatTemplate(dict.contact.mailtoSubject, { name: senderName });
+    const topicLine = selectedTopicLabel ? `${dict.contact.mailtoTopicPrefix}: ${selectedTopicLabel}\n` : '';
+    const subject = encodeURIComponent(rawSubject);
+    const body = encodeURIComponent(`${senderName} <${senderEmail}>\n${topicLine}\n${senderMessage}`);
     const mailtoUrl = `mailto:${CONTACT_CONFIG.email}?subject=${subject}&body=${body}`;
+    contactForm.dataset.lastMailto = mailtoUrl;
 
     window.location.href = mailtoUrl;
     submitBtn.textContent = dict.contact.sentBtn;
@@ -1291,12 +1533,13 @@ renderSocialLinks();
 renderSpecialties();
 renderTrajectory();
 renderCertifications();
+renderContactTopics();
 renderVentures();
 renderProjects();
 applyLanguage(currentLang, false);
 syncActiveNavLink();
 
-bindSpotlightListeners(document.querySelectorAll('.metric-card, .venture-card, .commercial-banner, .cert-pill'));
+bindSpotlightListeners(document.querySelectorAll('.metric-card, .venture-card, .commercial-banner, .cert-card'));
 
 window.addEventListener('resize', syncAllSegmentedControls, { passive: true });
 if (document.fonts && typeof document.fonts.ready?.then === 'function') {

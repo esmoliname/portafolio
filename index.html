@@ -197,8 +197,21 @@
       </div>
 
       <div class="certs-block reveal">
-        <h3 class="subsection-label" data-i18n="experience.certsTitle">Certificaciones y formación técnica</h3>
-        <div id="certs-grid" class="certs-grid"></div>
+        <div class="certs-header">
+          <h3 class="subsection-label" data-i18n="experience.certsTitle">Certificaciones y formación técnica</h3>
+          <a id="certs-linkedin-link" class="certs-linkedin-link"
+            href="https://www.linkedin.com/in/esteban-molina-meza-63b6072b6/" target="_blank" rel="noreferrer"
+            data-i18n="experience.certsLinkedinCta">
+            Ver en LinkedIn ↗
+          </a>
+        </div>
+
+        <div id="cert-filters" class="cert-filters segmented-control" role="tablist"
+          aria-label="Filtrar credenciales por tipo" data-i18n-aria="experience.certsFiltersAria">
+          <span class="segmented-indicator" aria-hidden="true"></span>
+        </div>
+
+        <div id="certs-groups" class="certs-groups"></div>
       </div>
     </section>
 
@@ -347,6 +360,13 @@
             <label for="email-address" data-i18n="contact.emailLabel">Correo electrónico</label>
             <input id="email-address" name="email" type="email" placeholder="nombre@empresa.com"
               data-i18n-placeholder="contact.emailPlaceholder" autocomplete="email" required />
+          </div>
+
+          <div class="field-group">
+            <label for="contact-topic" data-i18n="contact.topicLabel">¿Sobre qué te gustaría conversar?</label>
+            <select id="contact-topic" name="topic">
+              <option value="" data-i18n="contact.topicPlaceholder">Seleccionar un tema (opcional)</option>
+            </select>
           </div>
 
           <div class="field-group">
