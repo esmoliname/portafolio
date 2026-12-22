@@ -544,13 +544,28 @@ function renderSpecialties() {
     card.setAttribute('role', 'button');
     card.setAttribute('aria-expanded', 'false');
 
+    const topBar = document.createElement('div');
+    topBar.className = 'specialty-card-top';
+
     const idx = document.createElement('span');
     idx.className = 'specialty-index';
     idx.textContent = spec.code;
 
+    const chevron = document.createElement('span');
+    chevron.className = 'specialty-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.textContent = '▾';
+
+    topBar.append(idx, chevron);
+
     const title = document.createElement('h3');
     title.dataset.i18n = spec.titleKey;
     title.textContent = t(spec.titleKey);
+
+    const summary = document.createElement('p');
+    summary.className = 'specialty-summary';
+    summary.dataset.i18n = spec.shortKey;
+    summary.textContent = t(spec.shortKey);
 
     const desc = document.createElement('p');
     desc.className = 'specialty-desc';
@@ -583,7 +598,7 @@ function renderSpecialties() {
       }
     });
 
-    card.append(idx, title, desc);
+    card.append(topBar, title, summary, desc);
     specialtiesGridEl.appendChild(card);
   });
 }
@@ -1274,30 +1289,6 @@ function renderShowcase({ animate = false } = {}) {
     visualPane.innerHTML = createProjectArtworkSvg(active.visualType);
   }
 
-  if (visible.length > 1) {
-    const navOverlay = document.createElement('div');
-    navOverlay.className = 'showcase-arrows';
-
-    const prevBtn = document.createElement('button');
-    prevBtn.type = 'button';
-    prevBtn.className = 'showcase-arrow-btn';
-    prevBtn.setAttribute('aria-label', t('projects.showcasePrevAria'));
-    prevBtn.dataset.i18nAria = 'projects.showcasePrevAria';
-    prevBtn.textContent = '‹';
-    prevBtn.addEventListener('click', () => stepShowcase(-1));
-
-    const nextBtn = document.createElement('button');
-    nextBtn.type = 'button';
-    nextBtn.className = 'showcase-arrow-btn';
-    nextBtn.setAttribute('aria-label', t('projects.showcaseNextAria'));
-    nextBtn.dataset.i18nAria = 'projects.showcaseNextAria';
-    nextBtn.textContent = '›';
-    nextBtn.addEventListener('click', () => stepShowcase(1));
-
-    navOverlay.append(prevBtn, nextBtn);
-    visualPane.appendChild(navOverlay);
-  }
-
   const infoPane = document.createElement('div');
   infoPane.className = 'showcase-info-pane';
 
@@ -1399,6 +1390,39 @@ function renderShowcase({ animate = false } = {}) {
   infoPane.append(topRow, desc, badgesWrap, actions);
   stageShell.append(visualPane, infoPane);
   showcaseStageEl.appendChild(stageShell);
+
+  if (visible.length > 1) {
+    const activeIndex = Math.max(0, visible.findIndex((p) => p.id === active.id));
+    const controlsRow = document.createElement('div');
+    controlsRow.className = 'showcase-controls-row';
+
+    const counter = document.createElement('span');
+    counter.className = 'showcase-counter';
+    counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(visible.length).padStart(2, '0')}`;
+
+    const navArrows = document.createElement('div');
+    navArrows.className = 'showcase-arrows';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'showcase-arrow-btn';
+    prevBtn.setAttribute('aria-label', t('projects.showcasePrevAria'));
+    prevBtn.dataset.i18nAria = 'projects.showcasePrevAria';
+    prevBtn.textContent = '‹';
+    prevBtn.addEventListener('click', () => stepShowcase(-1));
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'showcase-arrow-btn';
+    nextBtn.setAttribute('aria-label', t('projects.showcaseNextAria'));
+    nextBtn.dataset.i18nAria = 'projects.showcaseNextAria';
+    nextBtn.textContent = '›';
+    nextBtn.addEventListener('click', () => stepShowcase(1));
+
+    navArrows.append(prevBtn, nextBtn);
+    controlsRow.append(counter, navArrows);
+    showcaseStageEl.appendChild(controlsRow);
+  }
 
   bindTiltListeners([stageShell], 2.4);
 
