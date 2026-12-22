@@ -3572,3 +3572,329 @@ h4 {
   }
 }
 
+/* ============================================================================
+   DIGITAL CREDENTIALS, UTN CARD, CONTACT TOPIC & AVATAR FRAMING REFINEMENTS
+   ============================================================================ */
+
+/* ── Avatar Framing (Hero & Lightbox Modal) ────────────────────────────────── */
+.avatar-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 1px rgba(167, 139, 250, 0.32),
+    0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.avatar-img,
+.modal-photo {
+  object-fit: cover;
+  object-position: center 20%;
+  transform: none;
+  image-rendering: auto;
+}
+
+.modal-photo-frame {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 24px rgba(0, 0, 0, 0.28);
+}
+
+/* ── UTN University Card & Right-Aligned Dates ─────────────────────────────── */
+.timeline-card-with-logo {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.edu-logo-slot {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.edu-logo-svg,
+.edu-logo-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.timeline-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.timeline-meta-split {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.timeline-meta-split .timeline-org {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.timeline-meta-split .timeline-date {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Certifications & Digital Credentials Redesign ─────────────────────────── */
+.certs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.certs-linkedin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease-apple), background-color 0.2s var(--ease-apple), transform 0.16s var(--ease-apple);
+}
+
+.certs-linkedin-link:hover {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.56);
+  transform: translateY(-1px);
+}
+
+.certs-linkedin-link:active {
+  transform: scale(0.98);
+}
+
+.cert-filters.segmented-control {
+  align-self: flex-start;
+  gap: 0.12rem;
+  padding: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.cert-filters .cert-filter-tab {
+  padding: 0.42rem 0.92rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.certs-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+}
+
+.cert-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.cert-group.is-filtered-out,
+.cert-card.is-filtered-out {
+  display: none;
+}
+
+.cert-group-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cert-group-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.cert-group-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fg-base);
+  letter-spacing: -0.02em;
+}
+
+.cert-group-subtitle {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.cert-group-count {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: var(--radius-pill);
+  padding: 0.16rem 0.58rem;
+  flex-shrink: 0;
+}
+
+.cert-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.cert-card {
+  position: relative;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.1rem 1.15rem;
+  border-radius: var(--radius-inner);
+  background: var(--glass-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.cert-issuer-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.cert-issuer-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.cert-card .cert-info {
+  flex: 1;
+  min-width: 0;
+  gap: 0.28rem;
+}
+
+.cert-card .cert-top-row {
+  margin-bottom: 0.12rem;
+}
+
+.cert-kind-badge.is-badge {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+.cert-card .cert-date {
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.cert-card .cert-extra {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cert-card .cert-credential-id code {
+  font-family: var(--font-mono);
+  color: var(--fg-base);
+}
+
+/* ── Contact Form Topic Select ─────────────────────────────────────────────── */
+.field-group select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #07070b;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a6adc8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 16px 16px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-control);
+  padding: 0.78rem 2.5rem 0.78rem 0.95rem;
+  color: var(--fg-base);
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s var(--ease-apple), box-shadow 0.2s var(--ease-apple);
+}
+
+.field-group select option {
+  background-color: #0e0e12;
+  color: var(--fg-base);
+}
+
+.field-group select:focus {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.22);
+}
+
+@media (max-width: 760px) {
+  .cert-group-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-meta-split {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .timeline-card-with-logo {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .edu-logo-slot {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cert-filters.segmented-control {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+}
+
+

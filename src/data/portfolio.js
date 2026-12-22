@@ -28,7 +28,7 @@ export const CONTACT_CONFIG = {
   location: 'Ciudad Quesada, San Carlos, Costa Rica',
   github: 'https://github.com/esmoliname',
   githubRepos: 'https://github.com/esmoliname?tab=repositories',
-  linkedin: 'https://www.linkedin.com/in/esteban-molina-meza-63b6072b6',
+  linkedin: 'https://www.linkedin.com/in/esteban-molina-meza-63b6072b6/',
   instagram: 'https://www.instagram.com/esteban__molina_/',
 };
 
@@ -134,6 +134,9 @@ export const EDUCATION = [
     titleKey: 'experience.items.utnTitle',
     descKey: 'experience.items.utnDesc',
     focusKey: 'experience.items.utnFocus',
+    logoSrc: null,
+    logoBadge: 'UTN',
+    logoAltKey: 'experience.items.utnLogoAlt',
     graduationYear: null,
   },
   {
@@ -144,6 +147,9 @@ export const EDUCATION = [
     titleKey: 'experience.items.ctpTitle',
     descKey: 'experience.items.ctpDesc',
     focusKey: null,
+    logoSrc: null,
+    logoBadge: null,
+    logoAltKey: null,
     graduationYear: null,
   },
 ];
@@ -169,16 +175,40 @@ export const LANGUAGES = [
 ];
 
 /**
- * Verified certifications and technical training (distinguished by `kind`).
+ * Ecosystem groups for digital credentials and technical training.
+ * @type {Array<{id: string, titleKey: string, subtitleKey: string}>}
+ */
+export const CERTIFICATION_GROUPS = [
+  {
+    id: 'ai-llms',
+    titleKey: 'experience.certGroups.aiTitle',
+    subtitleKey: 'experience.certGroups.aiSubtitle',
+  },
+  {
+    id: 'github-cloud',
+    titleKey: 'experience.certGroups.githubTitle',
+    subtitleKey: 'experience.certGroups.githubSubtitle',
+  },
+  {
+    id: 'data-analytics',
+    titleKey: 'experience.certGroups.dataTitle',
+    subtitleKey: 'experience.certGroups.dataSubtitle',
+  },
+];
+
+/**
+ * Verified certifications, digital badges, and technical training.
  * `date`, `credentialId`, and `verifyUrl` stay `null` until verified values exist.
- * @type {Array<{id: string, titleKey: string, issuerKey: string, kind: 'certification'|'training', date: string|null, credentialId: string|null, verifyUrl: string|null}>}
+ * @type {Array<{id: string, titleKey: string, issuerKey: string, issuerIcon: string, kind: 'certification'|'badge'|'training', category: string, date: string|null, credentialId: string|null, verifyUrl: string|null}>}
  */
 export const CERTIFICATIONS = [
   {
     id: 'c1',
     titleKey: 'experience.certs.c1Title',
     issuerKey: 'experience.certs.c1Issuer',
+    issuerIcon: 'microsoft-github',
     kind: 'certification',
+    category: 'github-cloud',
     date: null,
     credentialId: null,
     verifyUrl: null,
@@ -187,7 +217,9 @@ export const CERTIFICATIONS = [
     id: 'c2',
     titleKey: 'experience.certs.c2Title',
     issuerKey: 'experience.certs.c2Issuer',
+    issuerIcon: 'anthropic',
     kind: 'training',
+    category: 'ai-llms',
     date: null,
     credentialId: null,
     verifyUrl: null,
@@ -196,7 +228,9 @@ export const CERTIFICATIONS = [
     id: 'c3',
     titleKey: 'experience.certs.c3Title',
     issuerKey: 'experience.certs.c3Issuer',
-    kind: 'certification',
+    issuerIcon: 'ibm',
+    kind: 'badge',
+    category: 'ai-llms',
     date: null,
     credentialId: null,
     verifyUrl: null,
@@ -205,7 +239,9 @@ export const CERTIFICATIONS = [
     id: 'c4',
     titleKey: 'experience.certs.c4Title',
     issuerKey: 'experience.certs.c4Issuer',
+    issuerIcon: 'cisco',
     kind: 'certification',
+    category: 'data-analytics',
     date: null,
     credentialId: null,
     verifyUrl: null,
@@ -214,7 +250,9 @@ export const CERTIFICATIONS = [
     id: 'c5',
     titleKey: 'experience.certs.c5Title',
     issuerKey: 'experience.certs.c5Issuer',
+    issuerIcon: 'aws',
     kind: 'training',
+    category: 'ai-llms',
     date: null,
     credentialId: null,
     verifyUrl: null,
@@ -223,11 +261,24 @@ export const CERTIFICATIONS = [
     id: 'c6',
     titleKey: 'experience.certs.c6Title',
     issuerKey: 'experience.certs.c6Issuer',
+    issuerIcon: 'daxus',
     kind: 'training',
+    category: 'data-analytics',
     date: null,
     credentialId: null,
     verifyUrl: null,
   },
+];
+
+/**
+ * Optional contact form topics integrated into mailto: subject and body.
+ * @type {Array<{value: string, labelKey: string}>}
+ */
+export const CONTACT_TOPICS = [
+  { value: 'web', labelKey: 'contact.topics.web' },
+  { value: 'ai', labelKey: 'contact.topics.ai' },
+  { value: 'security', labelKey: 'contact.topics.security' },
+  { value: 'other', labelKey: 'contact.topics.other' },
 ];
 
 /**
@@ -276,6 +327,7 @@ export const PROJECTS = [
     liveUrl: null,
     image: null,
     visualType: 'arkik',
+    defaultTopic: 'web',
   },
   {
     id: 'p2',
@@ -290,6 +342,7 @@ export const PROJECTS = [
     liveUrl: null,
     image: null,
     visualType: 'vocdata',
+    defaultTopic: 'ai',
   },
   {
     id: 'p3',
@@ -304,6 +357,7 @@ export const PROJECTS = [
     liveUrl: null,
     image: null,
     visualType: 'signal',
+    defaultTopic: 'ai',
   },
   {
     id: 'p4',
@@ -318,6 +372,7 @@ export const PROJECTS = [
     liveUrl: null,
     image: null,
     visualType: 'agri',
+    defaultTopic: 'ai',
   },
   {
     id: 'p5',
@@ -332,6 +387,7 @@ export const PROJECTS = [
     liveUrl: null,
     image: null,
     visualType: 'appsec',
+    defaultTopic: 'security',
   },
   {
     id: 'p6',
@@ -346,6 +402,7 @@ export const PROJECTS = [
     liveUrl: 'https://fragans-jao.vercel.app',
     image: null,
     visualType: 'fragans',
+    defaultTopic: 'web',
   },
 ];
 
