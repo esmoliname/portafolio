@@ -1781,25 +1781,27 @@ if (avatarBtn) {
   });
 }
 
-if (moreAboutBtn) {
-  moreAboutBtn.addEventListener('click', () => {
-    const dict = getDict();
-    openModal({
-      id: 'about-story-modal',
-      variant: 'story',
-      title: dict.hero.aboutModalTitle,
-      subtitle: dict.modal.role,
-      paragraphs: [dict.hero.letterP1, dict.hero.letterP2],
-      meta: dict.modal.location,
-      closeAria: dict.modal.closeAria,
-      controlsHint: dict.modal.controlsHint,
-      links: [
-        { label: 'GitHub ↗', href: CONTACT_CONFIG.github },
-        { label: 'LinkedIn ↗', href: CONTACT_CONFIG.linkedin },
-      ],
-      trigger: moreAboutBtn,
-    });
+function openAboutStoryModal(triggerEl = moreAboutBtn) {
+  const dict = getDict();
+  openModal({
+    id: 'about-story-modal',
+    variant: 'story',
+    title: dict.hero.aboutModalTitle,
+    subtitle: dict.modal.role,
+    paragraphs: [dict.hero.letterP1, dict.hero.letterP2],
+    meta: dict.modal.location,
+    closeAria: dict.modal.closeAria,
+    controlsHint: dict.modal.controlsHint,
+    links: [
+      { label: 'GitHub ↗', href: CONTACT_CONFIG.github },
+      { label: 'LinkedIn ↗', href: CONTACT_CONFIG.linkedin },
+    ],
+    trigger: triggerEl,
   });
+}
+
+if (moreAboutBtn) {
+  moreAboutBtn.addEventListener('click', () => openAboutStoryModal(moreAboutBtn));
 }
 
 // ── 3D Keyboard Initialization ───────────────────────────────────────────────
@@ -1991,6 +1993,9 @@ initCommandPalette({
   getProjects: () => PROJECTS.map((p) => ({ id: p.id, title: t(p.titleKey) })),
   onNavigate: (sectionId) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+  onOpenAboutStory: () => {
+    openAboutStoryModal(cmdPaletteBtn);
   },
   onSwitchLanguage: (lang) => {
     applyLanguage(lang, true);

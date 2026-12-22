@@ -26,6 +26,7 @@ function setOverlayState(isOpen) {
  *   isAudioMuted: () => boolean,
  *   getProjects: () => Array<{id: string, title: string}>,
  *   onNavigate: (sectionId: string) => void,
+ *   onOpenAboutStory?: () => void,
  *   onSwitchLanguage: (lang: 'es'|'en') => void,
  *   onToggleAudio: () => void,
  *   onCopyEmail: () => void,
@@ -55,6 +56,14 @@ function buildCommands() {
   ];
 
   const actions = [
+    {
+      id: 'act-about-story',
+      group: p.groupActions,
+      label: p.openAboutStory,
+      shortcut: 'BIO',
+      keywords: 'about bio story letter mas sobre mi historia perfil',
+      run: () => controller.onOpenAboutStory?.(),
+    },
     {
       id: 'act-lang',
       group: p.groupActions,

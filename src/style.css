@@ -5466,6 +5466,56 @@ h4 {
   }
 }
 
+/* ── Surgical WCAG 2.1 Non-Text UI Contrast Tuning (>= 3.0:1 on #050507 / #0f0f11) ─ */
+.cmd-trigger,
+.nav-sound-btn {
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.nav-sound-btn.is-muted {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.specialty-index,
+.project-card .badges.badges-attr .badge-attr,
+.showcase-hero-card .badges-attr .badge-attr,
+.modal-case-specs .badges-attr .badge-attr {
+  border-color: rgba(196, 181, 253, 0.54);
+}
+
+.project-ext-link,
+.venture-link {
+  border-color: rgba(196, 181, 253, 0.56);
+}
+
+.project-ext-link.project-ext-live {
+  border-color: rgba(52, 211, 153, 0.56);
+}
+
+.showcase-case-btn,
+.project-case-btn {
+  border-color: rgba(125, 211, 252, 0.54);
+}
+
+.cert-kind-badge.is-tier-platinum {
+  border-color: rgba(203, 213, 225, 0.54);
+}
+
+.cert-kind-badge.is-tier-gold {
+  border-color: rgba(243, 208, 130, 0.54);
+}
+
+.cert-kind-badge.is-tier-bronze {
+  border-color: rgba(216, 163, 124, 0.54);
+}
+
+@media (min-width: 1200px) {
+  .rail-indicator {
+    background: rgba(255, 255, 255, 0.42);
+  }
+}
+
+
 
 
 

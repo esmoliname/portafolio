@@ -1280,6 +1280,7 @@ export function initKeyboard3D(opts) {
       if (hits.length > 0) {
         const entry = keyMeshMap.get(hits[0].object);
         if (entry) {
+          stageEl.focus({ preventScroll: true });
           triggerKeyPress(entry, { playSound: true });
         }
       }
@@ -1329,7 +1330,7 @@ export function initKeyboard3D(opts) {
 
     if (event.key in ARROW_DELTAS) {
       const hasStageFocus = document.activeElement === stageEl || stageEl.contains(document.activeElement);
-      if (!isStageInteractive && !hasStageFocus) return;
+      if (!hasStageFocus) return;
 
       event.preventDefault();
       const [dRow, dCol] = ARROW_DELTAS[event.key];

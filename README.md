@@ -41,6 +41,33 @@ El despliegue se realiza en **GitHub Pages** usando `base: '/portafolio/'` media
 
 ---
 
+## Edición PS5 (`feat/ps5-edition`)
+
+Capa de dirección de arte espacial, hardware 3D y audio/entrada estilo **PlayStation 5 / DualSense** sobre estética Dark Pro, incorporada de forma aditiva sin frameworks ni dependencias externas adicionales (commits `dc16b03` + `ea1875b` + ajustes de auditoría):
+
+- **Limpieza anti-saturación y equilibrio visual (`dc16b03`):**
+  - Hero compactado trasladando la carta de presentación al modal **`Más sobre mí`** (`#more-about-btn`, también accesible desde `⌘K`) y simplificando las redes a un dock compacto con peso visual uniforme en `Copiar correo`.
+  - Avatar integrado sobre `#050507` con viñeta oscura interna (`::after`), métricas sin saltos huérfanos y cápsulas de servicios de altura uniforme sin corte en `Zero-Trust`.
+  - Columna `Idiomas` movida bajo `Experiencia`, fecha de la UTN alineada arriba a la derecha, micro-leyenda de colores en la línea de tiempo y grillas adaptativas (`1` / `2` / `3` columnas) en Certificaciones.
+  - Eliminación de la banda redundante `COLABOREMOS`, eliminación de duplicación descriptiva de `Fragans Jão` entre Impacto y Proyectos, separación de categoría (eyebrow) vs estado, SVG panorámicos `16:9` (con ilustración de cristal mejorada para `Fragans Jão`), columna izquierda de Contacto sin viudas y footer minimalista.
+- **Teclado Mecánico 3D nivel hardware DualSense (`src/keyboard3d.js`):**
+  - Plano inferior espacial con malla tenue y sombra de contacto sin bordes duros, dos *rim lights* DualSense (azul eléctrico `#38bdf8`/`#3b82f6` y violeta `#8b5cf6`) y tiras laterales en el chasis anodizado.
+  - 20 keycaps oscuros *matte/frosted* con iluminación LED inferior (*under-key glow*), micro-leyenda física grabada (`1`–`5`, `Q`–`T`, `A`–`G`, `Z`–`B`), gatito iluminado por la escena sobre el bisel trasero, física resorte-amortiguador, onda luminosa expansiva y navegación por flechas (solo cuando `#keyboard-stage` tiene foco, respetando `shouldIgnoreShortcut`).
+  - Tarjetas `01`–`08` colapsadas a una línea por defecto con índices WCAG legibles y expansión sincronizada bidireccionalmente con las teclas 3D.
+- **Atmósfera viva XMB / PS5 (`src/ui/ps5-backdrop.js`):**
+  - `<canvas>` fijo ligero (`DPR <= 1.5`, `pointer-events: none`) con 3 cintas translúcidas lentas, partículas *stardust* suaves, paralaje al scroll/puntero (`pointer: fine`), tinte ambiental dinámico, pausa automática con `document.visibilityState === 'hidden'` y render estático único bajo `prefers-reduced-motion: reduce`.
+- **Sonido global centralizado (`src/ui/sound.js`):**
+  - `AudioContext` singleton compartido con `src/keyboard3d.js` (`resume()` en `try/catch`, `close()` solo en `pagehide`), efectos sintéticos cristalinos con *rate-limit* (`playMechanicalClick`, `playTick`, `playWhoosh`, `playChime`) y estado `on/off` sincronizado entre el botón de navbar (`#nav-sound-btn`), el HUD del teclado 3D y `⌘K`.
+- **Vitrina PS5 + Modal Case Study + Trofeos sobrios (`src/main.js`, `src/ui/modal.js`, `src/style.css`):**
+  - Selector `Vitrina | Cuadrícula` en Proyectos (default `Vitrina` en escritorio): escenario panorámico principal + tira horizontal de 6 miniaturas navegables por clic/flechas, glow radial ambiental por proyecto (`themeAccent`), *tilt* 3D (`3°–4°`) + barrido especular (*glass sheen*) en `(hover: hover) and (pointer: fine)` y modal **Case Study** con objetivo, stack vs atributos, enlaces reales y CTA `Consultar similar →`.
+  - Certificaciones con micro-iconos sobrios Platino / Oro / Bronce (`certification`, `badge`, `training`) y línea de resumen `6 credenciales verificables en LinkedIn` sin porcentajes ficticios.
+- **Indicador lateral y soporte opcional Gamepad API (`#section-rail`, `src/ui/gamepad.js`):**
+  - Rail vertical minimalista en el margen derecho (`>= 1200px`) sincronizado con el `scroll-spy`.
+  - Símbolos `× · ○ · △ · □` presentes únicamente en el pie de ayuda de la paleta `⌘K` y de los modales.
+  - Listener nativo `gamepadconnected` / `gamepaddisconnected` con `0 %` de uso de CPU sin mando conectado, *edge-detection* por botón (`×`/A confirmar o abrir caso, `○`/B cerrar, `△`/Y cambiar idioma, `□`/X alternar audio) y navegación D-pad/stick para teclado 3D y Vitrina con notificaciones `showToast()` en ES/EN.
+
+---
+
 ## Contexto de desarrollo y pendientes (2026-12-21)
 
 ### Estado actual del repositorio
