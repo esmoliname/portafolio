@@ -30,7 +30,7 @@ export const TRANSLATIONS = {
         webxr: 'Experiencias 3D & WebXR'
       },
       connectLabel: 'Conecta conmigo',
-      emailBtn: 'Copiar Email',
+      emailBtn: 'Copiar correo',
       emailCopied: '✓ Correo copiado'
     },
     modal: {
@@ -45,8 +45,8 @@ export const TRANSLATIONS = {
       hudDefaultDesc: 'Pasa el cursor, haz clic o presiona teclas (1-5, Q-T, A-G, Z-B)',
       soundOnAria: 'Silenciar sonido mecánico',
       soundOffAria: 'Activar sonido mecánico',
-      soundOnLabel: 'SFX ON',
-      soundOffLabel: 'MUTE',
+      soundOnLabel: 'Audio activo',
+      soundOffLabel: 'Silenciado',
       keyLabels: {
         AI: 'IA'
       },
@@ -95,7 +95,7 @@ export const TRANSLATIONS = {
       heading: 'Trayectoria, Educación & Certificaciones',
       subheading: 'Formación académica en ingeniería, liderazgo técnico y credenciales verificadas.',
       timelineTitle: 'Experiencia & Formación',
-      certsTitle: 'Certificaciones Verificadas',
+      certsTitle: 'Certificaciones y formación técnica',
       items: {
         utnDate: '2025 – Presente',
         utnTitle: 'Ingeniería en Tecnologías de Información',
@@ -146,10 +146,10 @@ export const TRANSLATIONS = {
         'Desarrollo de ecosistemas de IA aplicada, automatizaciones empresariales y software a medida junto a Byron Bolaños y Adrián Jiménez.',
       v2Badge: 'SPEAKER & MENTOR',
       v2Title: 'Talleres de IA & Creación de Videojuegos',
-      v2Desc:
-        'Capacitaciones prácticas en la Zona Norte de Costa Rica dirigidas a emprendedores y estudiantes sobre herramientas generativas y desarrollo interactivo.',
+v2Desc:
+        'Capacitaciones prácticas en la Zona Norte de Costa Rica dirigidos a emprendedores y estudiantes sobre herramientas generativas y desarrollo interactivo.',
       v3Badge: 'E-COMMERCE · FOUNDER',
-      v3Title: 'Fragans Jäo',
+      v3Title: 'Fragans Jão',
       v3Desc:
         'Plataforma digital y tienda online de fragancias y relojería desplegada en Vercel con experiencia de catálogo moderna.'
     },
@@ -164,16 +164,22 @@ export const TRANSLATIONS = {
       },
       p1Desc:
         'Plataforma web oficial con reservaciones, cotización dinámica, exportación PDF y seguridad Zero-Trust.',
+      p1Status: 'En producción',
       p2Desc: 'Plataforma B2B multilingüe de datos e inteligencia artificial con diseño Liquid Glass.',
+      p2Status: 'Plataforma de IA',
       p3Desc:
         'Plataforma full-stack de agregación y análisis de tendencias en tiempo real con visualización 3D interactiva.',
+      p3Status: 'Desplegado',
       p4Title: 'Sistema de Triaje Agrícola',
+      p4Status: 'Visión artificial',
       p4Desc: 'Diagnóstico fitopatológico asistido por visión artificial para cultivos de banano y piña.',
       p5Title: 'Agente Auditor de Seguridad',
+      p5Status: 'AppSec',
       p5Desc: 'Framework autónomo de auditoría y remediación de vulnerabilidades web con rollback en Git.',
       p6Title: 'E-Commerce & Automatizaciones',
+      p6Status: 'Tienda en línea',
       p6Desc:
-        'Tienda online de fragancias (Fragans Jäo), sistemas Laravel y flujos autónomos con IA + talleres prácticos para emprendedores.',
+        'Tienda online de fragancias (Fragans Jão), sistemas Laravel y flujos autónomos con IA + talleres prácticos para emprendedores.',
       cta: 'Explorar todos los repositorios en GitHub →'
     },
     contact: {
@@ -197,11 +203,12 @@ export const TRANSLATIONS = {
       sentBtn: 'Mensaje Enviado ✓',
       statusSent: (name) => `¡Gracias${name ? `, ${name}` : ''}! Mensaje recibido correctamente.`,
       statusCopied: 'Contenido del mensaje copiado al portapapeles.',
+      statusSending: 'Abriendo tu cliente de correo...',
       copyFallbackPrefix: 'Consulta de portafolio'
     },
     footer: {
       copyright:
-        '© 2026 Esteban Molina Meza. Todos los derechos reservados. · Desarrollador Full-Stack • Ingeniero en TI • Especialista en IA'
+        '© 2026 Esteban Molina Meza. Todos los derechos reservados. Estudiante de Ingeniería en TI · Especialista en IA'
     }
   },
   en: {
@@ -233,7 +240,7 @@ export const TRANSLATIONS = {
         webxr: '3D & WebXR Experiences'
       },
       connectLabel: 'Connect with me',
-      emailBtn: 'Copy Email',
+      emailBtn: 'Copy email',
       emailCopied: '✓ Email copied'
     },
     modal: {
@@ -248,8 +255,8 @@ export const TRANSLATIONS = {
       hudDefaultDesc: 'Hover, click or press physical keys (1-5, Q-T, A-G, Z-B)',
       soundOnAria: 'Mute mechanical switch sound',
       soundOffAria: 'Unmute mechanical switch sound',
-      soundOnLabel: 'SFX ON',
-      soundOffLabel: 'MUTE',
+      soundOnLabel: 'Sound on',
+      soundOffLabel: 'Muted',
       keyLabels: {
         AI: 'AI'
       },
@@ -298,7 +305,7 @@ export const TRANSLATIONS = {
       heading: 'Experience, Education & Certifications',
       subheading: 'Engineering education, technical leadership, and verified industry credentials.',
       timelineTitle: 'Experience & Education',
-      certsTitle: 'Verified Certifications',
+      certsTitle: 'Certifications & technical training',
       items: {
         utnDate: '2025 – Present',
         utnTitle: 'B.S. in Information Technology Engineering',
@@ -352,7 +359,7 @@ export const TRANSLATIONS = {
       v2Desc:
         'Hands-on training sessions in Northern Costa Rica for entrepreneurs and students covering generative AI tools and interactive development.',
       v3Badge: 'E-COMMERCE · FOUNDER',
-      v3Title: 'Fragans Jäo',
+      v3Title: 'Fragans Jão',
       v3Desc:
         'Digital storefront for fragrances and watches deployed on Vercel with a modern catalog experience.'
     },
@@ -367,16 +374,22 @@ export const TRANSLATIONS = {
       },
       p1Desc:
         'Official web platform with bookings, dynamic quoting, PDF export, and Zero-Trust security.',
+      p1Status: 'In production',
       p2Desc: 'Multilingual B2B data and artificial intelligence platform with Liquid Glass design.',
+      p2Status: 'AI platform',
       p3Desc:
         'Full-stack real-time trend aggregation and analytics platform with interactive 3D visualization.',
+      p3Status: 'Deployed',
       p4Title: 'Agricultural Triage System',
+      p4Status: 'Computer vision',
       p4Desc: 'Phytopathological diagnostics powered by computer vision for banana and pineapple crops.',
       p5Title: 'Security Auditor Agent',
+      p5Status: 'AppSec',
       p5Desc: 'Autonomous web vulnerability auditing and remediation framework with Git rollback.',
       p6Title: 'E-Commerce & Automations',
+      p6Status: 'Online store',
       p6Desc:
-        'Fragans Jäo online fragrance store, Laravel systems, autonomous AI workflows, and hands-on workshops for entrepreneurs.',
+        'Fragans Jão online fragrance store, Laravel systems, autonomous AI workflows, and hands-on workshops for entrepreneurs.',
       cta: 'Explore all repositories on GitHub →'
     },
     contact: {
@@ -400,11 +413,12 @@ export const TRANSLATIONS = {
       sentBtn: 'Message Sent ✓',
       statusSent: (name) => `Thank you${name ? `, ${name}` : ''}! Message received successfully.`,
       statusCopied: 'Message content copied to clipboard.',
+      statusSending: 'Opening your email client...',
       copyFallbackPrefix: 'Portfolio inquiry'
     },
     footer: {
       copyright:
-        '© 2026 Esteban Molina Meza. All rights reserved. · Full-Stack Developer • IT Engineer • AI Specialist'
+        '© 2026 Esteban Molina Meza. All rights reserved. · Full-Stack Developer · IT Engineering Student · AI Specialist'
     }
   }
 };
@@ -429,4 +443,66 @@ export function saveLanguage(lang) {
 
 export function resolveKey(obj, path) {
   return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+}
+
+/**
+ * Validates i18n parity: (a) exact key match between es and en at all levels,
+ * (b) no empty string values at leaf nodes. Runs in DEV only via:
+ * import.meta.env.DEV && validateI18nParity()
+ */
+export function validateI18nParity() {
+  const { es, en } = TRANSLATIONS;
+  const errors = [];
+
+  // Deep key comparison: returns true if two objects have the same shape
+  // regarding string vs object children, only checking parity of keys.
+  function compareKeys(a, b, prefix = '') {
+    const keysA = new Set(Object.keys(a));
+    const keysB = new Set(Object.keys(b));
+    
+    // Check for missing keys in either direction
+    const onlyInA = [...keysA].filter(k => !keysB.has(k));
+    const onlyInB = [...keysB].filter(k => !keysA.has(k));
+    
+    if (onlyInA.length) errors.push(`Missing in ${prefix}: ${onlyInA.join(', ')}`);
+    if (onlyInB.length) errors.push(`Extra in ${prefix}: ${onlyInB.join(', ')}`);
+    
+    // Recurse into nested objects
+    for (const key of keysA.intersection(keysB)) {
+      const valA = a[key];
+      const valB = b[key];
+      const fullKey = prefix ? `${prefix}.${key}` : key;
+      
+      if (typeof valA === 'object' && typeof valB === 'object' && valA !== null && valB !== null) {
+        compareKeys(valA, valB, fullKey);
+      } else if (typeof valA !== typeof valB) {
+        errors.push(`Type mismatch at ${fullKey}: ${typeof valA} vs ${typeof valB}`);
+      }
+    }
+  }
+
+  // (a) Exact key parity between es and en at all levels
+  compareKeys(es, en);
+
+  // (b) No empty string values at leaf nodes (only for string type, not objects)
+  function checkEmptyStrings(obj, prefix = '') {
+    for (const [key, value] of Object.entries(obj)) {
+      const fullKey = prefix ? `${prefix}.${key}` : key;
+      if (typeof value === 'string' && value.trim() === '') {
+        errors.push(`Empty string at ${fullKey}`);
+      } else if (typeof value === 'object' && value !== null) {
+        // Recurse into nested objects to check their string leaves
+        checkEmptyStrings(value, fullKey);
+      }
+    }
+  }
+
+  checkEmptyStrings(es);
+  checkEmptyStrings(en);
+
+  if (errors.length) {
+    console.error('[i18n PARITY ERROR]', ...errors);
+    return false;
+  }
+  return true;
 }

@@ -3,7 +3,13 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TRANSLATIONS, getStoredLanguage, resolveKey, saveLanguage } from './i18n.js';
 
-const CONTACT_EMAIL = 'estebanmeza30259365@gmail.com';
+const CONTACT_EMAIL = 'estebanmeza30259365@gmail.com'
+const CONTACT_CONFIG = {
+  wappNumber: null, // Set when available, e.g. '50688887777'
+  timezone: 'CST · UTC-6',
+  location: 'Ciudad Quesada, San Carlos, Costa Rica'
+}
+CONTACT_ENDPOINT = null // PENDIENTE: configurar endpoint real (Formspree/Web3Forms/etc.) cuando esté disponible;
 
 const SKILLS = [
   {
@@ -672,6 +678,8 @@ let currentLang = getStoredLanguage();
 let currentHudEntry = null;
 let isMuted = false;
 let audioCtx = null;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = prefersReducedMotion.matches;
 let emailCopyTimer = null;
 let messageCopyTimer = null;
 let submitResetTimer = null;
@@ -921,6 +929,22 @@ function updateHud(entry) {
   hudDescEl.textContent = dict.skills.keyDescriptions[entry.skill.code] || entry.skill.desc;
   hudEl.style.borderColor = 'rgba(139, 92, 246, 0.48)';
 }
+
+// Set initial HUD to first skill entry on load
+const firstKey = keys[0];
+if (firstKey) {
+  updateHud(firstKey);
+}
+
+// Inject CONTACT_CONFIG values into DOM for footer rendering
+document.addEventListener('DOMContentLoaded', () => {
+  const footerCopyright = document.querySelector('p[data-i18n="footer.copyright"]');
+  if (footerCopyright && CONTACT_CONFIG) {
+    footerCopyright.innerHTML = footerCopyright.innerHTML
+      .replace('${CONTACT_CONFIG.timezone}', CONTACT_CONFIG.timezone || '')
+      .replace('${CONTACT_CONFIG.wappNumber}', CONTACT_CONFIG.wappNumber || '');
+  }
+});
 
 function syncKeyTextures() {
   const keyLabels = getDict().skills.keyLabels || {};
@@ -1261,16 +1285,32 @@ contactForm.addEventListener('submit', (event) => {
     field.removeAttribute('aria-invalid');
   });
   formStatus.classList.remove('is-error');
-  submitBtn.textContent = dict.contact.sentBtn;
+
+  // Construir mailto: real con datos del formulario
+  const subject = encodeURIComponent(dict.contact.mailtoSubject || `Portafolio inquiry from ${senderName}`);
+  const body = encodeURIComponent(
+    `${senderName ? `${senderName} ` : ''}${senderEmail ? `<${senderEmail}>\n` : ''}${senderMessage}`
+  );
+  const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+
+  // Mostrar estado de envío mientras se abre el cliente de correo
+  submitBtn.textContent = dict.contact.sendingBtn;
   submitBtn.disabled = true;
-  formStatus.textContent = dict.contact.statusSent(senderName);
-  contactForm.reset();
+  formStatus.classList.add('is-sending');
+  formStatus.textContent = dict.contact.statusSending;
+
+  // Abrir cliente de correo y limpiar después
+  setTimeout(() => {
+    window.location.href = mailtoUrl;
+  }, 300);
+
+  // Restablecer después de un período más corto ya que el usuario será redirigido
   if (submitResetTimer) clearTimeout(submitResetTimer);
   submitResetTimer = setTimeout(() => {
     submitBtn.textContent = getDict().contact.submitBtn;
     submitBtn.disabled = false;
     formStatus.textContent = '';
-  }, 3400);
+  }, 3800);
 });
 
 applyLanguage(currentLang);
@@ -1387,6 +1427,16 @@ function animate() {
     return;
   }
 
+  if (reducedMotion) {
+    // Attenuate continuous animations when user prefers reduced motion
+    keyboardGroup.rotation.x = 0.24;
+    keyboardGroup.rotation.y = -0.26;
+    keyboardGroup.rotation.z = -0.05;
+    keyboardGroup.scale.setScalar(stageFitScale);
+    renderer.render(scene, camera);
+    return;
+  }
+
   rafId = requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
@@ -1418,13 +1468,34 @@ function animate() {
     updateHud(hoveredEntry || getActiveHotkeyEntry() || (stickyTimer > 0 ? stickyEntry : null));
   }
 
-  for (const entry of keys) {
+  // Map skill index (0-15) to specialty card index (1-8)
+function skillToSpecialtyIndex(skillCode) {
+  const map = {
+    JS: 1, TS: 2, HTML: 3, CSS: 4, VUE: 5, REACT: 6, NEXT: 7, TW: 8,
+    '3JS': 8, LVL: 8, PY: 8, FAPI: 8, AI: 8, SQL: 8, SUPA: 8, GIT: 8, GH: 8,
+    DCK: 8, LNX: 8, VCL: 8
+  };
+  return map[skillCode] || 0;
+}
+
+for (const entry of keys) {
     const isPressed =
       entry === hoveredEntry ||
       entry === clickedEntry ||
       pressedHotkeys.has(entry.skill.hotkey);
     const targetY = isPressed ? entry.baseY - 0.24 : entry.baseY;
     entry.mesh.position.y = THREE.MathUtils.lerp(entry.mesh.position.y, targetY, 0.22);
+
+    // Highlight corresponding specialty card when key is hovered
+    if (entry === hoveredEntry) {
+      const cardIdx = skillToSpecialtyIndex(entry.skill.code);
+      if (cardIdx > 0) {
+        const cards = document.querySelectorAll('.specialty-card');
+        cards.forEach((c, i) => {
+          c.classList.toggle('is-active', i + 1 === cardIdx);
+        });
+      }
+    }
   }
 
   const targetRotX = 0.24 - mouseTilt.y * 0.08;
@@ -1483,6 +1554,17 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+prefersReducedMotion.addEventListener('change', (e) => {
+  reducedMotion = e.matches;
+  if (e.matches) {
+    // When user enables reduced motion, atenuate animations immediately
+    keyboardGroup.rotation.x = 0.24;
+    keyboardGroup.rotation.y = -0.26;
+    keyboardGroup.rotation.z = -0.05;
+    keyboardGroup.scale.setScalar(stageFitScale);
+  }
+});
+
 window.addEventListener('pagehide', () => {
   stopRenderLoop();
   stageVisibilityObserver.disconnect();
@@ -1501,6 +1583,10 @@ window.addEventListener('pagehide', () => {
   baseMaterial.dispose();
   keyGeometry.dispose();
   renderer.dispose();
+  if (audioCtx) {
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  }
 });
 
 renderer.render(scene, camera);

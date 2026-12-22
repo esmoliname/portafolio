@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Esteban Molina Meza — Full-Stack &amp; AI Agent Architect</title>
+  <title>Esteban Molina Meza — Full-Stack & AI Agent Architect</title>
+  <link rel="canonical" href="https://esmoliname.github.io/portafolio/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./favicon.svg" />
   <meta name="theme-color" content="#0d0d13" />
@@ -15,11 +16,13 @@
   <meta property="og:title" content="Esteban Molina Meza — Full-Stack & AI Agent Architect" />
   <meta property="og:description"
     content="Portafolio bilingüe con teclado mecánico 3D en Three.js, arquitectura multi-agente, sistemas full-stack y seguridad Zero-Trust." />
+  <meta property="og:url" content="https://esmoliname.github.io/portafolio/" />
   <meta property="og:locale" content="es_CR" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Esteban Molina Meza — Full-Stack & AI Agent Architect" />
   <meta name="twitter:description" content="Full-Stack, AI Agents, Zero-Trust Security & 3D WebXR portfolio." />
+  <!-- TODO: crear og-image.png (1200x630) y apple-touch-icon.png (180x180) dedicados cuando esté disponible el asset -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -70,7 +73,7 @@
   return pipeline.execute({ traceId: token.sub });
 }</pre>
         <pre class="code-snippet snippet-bl">scene.add(new WebXRStage({ keys: 20, fps: 60 }));
-// San Carlos, Costa Rica :: 10.3238° N, 84.4271° W</pre>
+// San Carlos, Costa Rica</pre>
         <pre class="code-snippet snippet-br">SELECT service, latency_ms FROM prod_telemetry
 WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
       </div>
@@ -86,10 +89,16 @@ WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
           </span>
         </div>
 
-        <h1 class="hero-title">Esteban Molina Meza</h1>
+<h1 class="hero-title">Esteban Molina Meza</h1>
         <p class="hero-subtitle" data-i18n="hero.subtitle">
-          Ingeniería en Tecnología de la Información · Full-Stack &amp; AI Agent Architect
+          Full-Stack & AI Agent Architect · Information Technology Engineering student at UTN
         </p>
+
+        <div class="hero-ctas">
+          <a href="#projects" class="cta-btn" aria-label="Ver proyectos">Ver proyectos</a>
+          <a href="#contacto" class="cta-btn cta-btn-secondary" aria-label="Contactar">Contactar</a>
+        </div>
+
         <span class="institution-pill" data-i18n="hero.institution">
           Universidad Técnica Nacional de Costa Rica (UTN)
         </span>
@@ -161,14 +170,16 @@ WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
             <span>Instagram</span>
           </a>
 
-          <a href="https://wa.me/" target="_blank" rel="noreferrer" class="connect-btn connect-whatsapp"
-            aria-label="Contactar por WhatsApp">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 14.08c-.24.68-1.42 1.31-1.97 1.39-.51.08-1.15.11-1.86-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.64-.08.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.12.08.7-.16 1.38Z" />
-            </svg>
-            <span>WhatsApp</span>
-          </a>
+          <!-- WhatsApp link: enable when CONTACT_WAPP_NUMBER is set -->
+<a href="#"
+   target="_blank" rel="noreferrer" class="connect-btn connect-whatsapp"
+   aria-label="Contactar por WhatsApp" style="display: none;">
+    <svg viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+      <path
+        d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 14.08c-.24.68-1.42 1.31-1.97 1.39-.51.08-1.15.11-1.86-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.18-.31.4-.44.53-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.64-.08.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.12.08.7-.16 1.38Z" />
+    </svg>
+    <span style="display: none;">WhatsApp</span>
+  </a>
 
           <button type="button" id="copy-email-btn" class="connect-btn connect-email">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -365,6 +376,87 @@ WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
         </ol>
       </div>
 
+      <div class="education-block reveal" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div>
+          <h3 class="subsection-label" data-i18n="experience.timelineTitle">Educación</h3>
+          <ol class="timeline">
+            <li class="timeline-item">
+              <span class="timeline-node" aria-hidden="true"></span>
+              <article class="timeline-card">
+                <div class="timeline-meta">
+                  <span class="timeline-date" data-i18n="experience.items.ctpDate">Graduado</span>
+                  <span class="timeline-org" data-i18n="experience.items.ctpOrg">Colegio Técnico Profesional (CTP) Guatuso</span>
+                </div>
+                <h4 data-i18n="experience.items.ctpTitle">Técnico Medio en Secretariado Ejecutivo</h4>
+                <p data-i18n="experience.items.ctpDesc">
+                  Gestión administrativa, comunicación ejecutiva y organización corporativa.
+                </p>
+              </article>
+            </li>
+
+            <li class="timeline-item">
+              <span class="timeline-node node-sky" aria-hidden="true"></span>
+              <article class="timeline-card">
+                <div class="timeline-meta">
+                  <span class="timeline-date" data-i18n="experience.items.engDate">Formación Continua</span>
+                  <span class="timeline-org" data-i18n="experience.items.engOrg">Bridges For English (EduTech) · UTN PIAE English for IT 1 (Cisco NetAcad)</span>
+                </div>
+                <h4 data-i18n="experience.items.engTitle">Formación Continua en Inglés</h4>
+                <p data-i18n="experience.items.engDesc">
+                  Comunicación técnica y profesional orientada a ingeniería de software y entornos internacionales.
+                </p>
+              </article>
+            </li>
+          </ol>
+        </div>
+        <div>
+          <h3 class="subsection-label" data-i18n="experience.timelineTitle">Experiencia</h3>
+          <ol class="timeline">
+            <li class="timeline-item">
+              <span class="timeline-node" aria-hidden="true"></span>
+              <article class="timeline-card">
+                <div class="timeline-meta">
+                  <span class="timeline-date" data-i18n="experience.items.utnDate">2025 – Presente</span>
+                  <span class="timeline-org" data-i18n="experience.items.utnOrg">Universidad Técnica Nacional (UTN), Sede San Carlos</span>
+                </div>
+                <h4 data-i18n="experience.items.utnTitle">Ingeniería en Tecnologías de Información</h4>
+                <p data-i18n="experience.items.utnDesc">
+                  Formación en redes empresariales, cloud computing, desarrollo web full-stack, bases de datos y virtualización.
+                </p>
+              </article>
+            </li>
+
+            <li class="timeline-item">
+              <span class="timeline-node node-violet" aria-hidden="true"></span>
+              <article class="timeline-card">
+                <div class="timeline-meta">
+                  <span class="timeline-date" data-i18n="experience.items.c4aDate">2026</span>
+                  <span class="timeline-org" data-i18n="experience.items.c4aOrg">C4A LABS</span>
+                </div>
+                <h4 data-i18n="experience.items.c4aTitle">Co-fundador & Arquitecto de IA</h4>
+                <p data-i18n="experience.items.c4aDesc">
+                  Laboratorio tecnológico enfocado en soluciones de inteligencia artificial, automatización de procesos, desarrollo de software y capacitación práctica.
+                </p>
+              </article>
+            </li>
+
+            <li class="timeline-item">
+              <span class="timeline-node node-emerald" aria-hidden="true"></span>
+              <article class="timeline-card">
+                <div class="timeline-meta">
+                  <span class="timeline-date" data-i18n="experience.items.freelanceDate">2025 – Presente</span>
+                  <span class="timeline-org" data-i18n="experience.items.freelanceOrg">Costa Rica · Remoto & Presencial</span>
+                </div>
+                <h4 data-i18n="experience.items.freelanceTitle">Desarrollador Web & Software Independiente</h4>
+                <p data-i18n="experience.items.freelanceDesc">
+                  Diseño, desarrollo, auditoría de seguridad y despliegue de aplicaciones web full-stack y plataformas de reservas para clientes en Costa Rica.
+                </p>
+              </article>
+            </li>
+          </ol>
+        </div>
+      </div>
+
       <div class="certs-block reveal">
         <h3 class="subsection-label" data-i18n="experience.certsTitle">Certificaciones Verificadas</h3>
         <div class="certs-grid">
@@ -424,30 +516,19 @@ WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
 
       <div class="ventures-grid reveal">
         <article class="venture-card">
-          <span class="project-status status-indigo" data-i18n="ventures.v1Badge">CO-FOUNDER · AI &amp;
-            AUTOMATION</span>
-          <h3 data-i18n="ventures.v1Title">C4A LABS</h3>
-          <p data-i18n="ventures.v1Desc">
-            Desarrollo de ecosistemas de IA aplicada, automatizaciones empresariales y software a medida junto a Byron
-            Bolaños y Adrián Jiménez.
-          </p>
-        </article>
-
-        <article class="venture-card">
           <span class="project-status status-emerald" data-i18n="ventures.v2Badge">SPEAKER &amp; MENTOR</span>
-          <h3 data-i18n="ventures.v2Title">Talleres de IA &amp; Creación de Videojuegos</h3>
+          <h3 data-i18n="ventures.v2Title">AI & Game Creation Workshops</h3>
           <p data-i18n="ventures.v2Desc">
-            Capacitaciones prácticas en la Zona Norte de Costa Rica dirigidas a emprendedores y estudiantes sobre
-            herramientas generativas y desarrollo interactivo.
+            Hands-on training sessions in Northern Costa Rica for entrepreneurs and students on generative AI
+            tools and interactive development.
           </p>
         </article>
 
         <article class="venture-card">
           <span class="project-status status-violet" data-i18n="ventures.v3Badge">E-COMMERCE · FOUNDER</span>
-          <h3 data-i18n="ventures.v3Title">Fragans Jäo</h3>
+          <h3 data-i18n="ventures.v3Title">Fragans Jåo</h3>
           <p data-i18n="ventures.v3Desc">
-            Plataforma digital y tienda online de fragancias y relojería desplegada en Vercel con experiencia de
-            catálogo moderna.
+            Digital storefront for fragrances and watches, deployed on Vercel with a modern catalog experience.
           </p>
         </article>
       </div>
@@ -481,125 +562,139 @@ WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
       </div>
 
       <div class="projects-grid reveal">
-        <a href="https://github.com/esmoliname/arkik_productions_web" target="_blank" rel="noreferrer"
-          class="project-card" data-categories="fullstack security">
-          <div class="card-top">
-            <h3>Arkik Productions</h3>
-            <span class="project-status status-emerald">100% ONLINE</span>
-          </div>
-          <p data-i18n="projects.p1Desc">
-            Plataforma web oficial con reservaciones, cotización dinámica, exportación PDF y seguridad Zero-Trust.
-          </p>
-          <div class="card-footer">
-            <div class="badges">
-              <span>Vue 3</span>
-              <span>JavaScript</span>
-              <span>Zero-Trust</span>
-              <span>PDF</span>
-            </div>
-            <span class="repo-link">GitHub ↗</span>
-          </div>
-        </a>
+        <!-- Arkik Productions: repo + demo placeholder -->
+<a href="https://github.com/esmoliname/arkik_productions_web" target="_blank" rel="noreferrer"
+  class="project-card" data-categories="fullstack security">
+  <div class="card-top">
+    <h3>Arkik Productions</h3>
+    <span class="project-status status-emerald" data-i18n="projects.p1Status">En producción</span>
+  </div>
+  <p data-i18n="projects.p1Desc">
+    Plataforma web oficial con reservaciones, cotización dinámica, exportación PDF y seguridad Zero-Trust.
+  </p>
+  <div class="card-footer">
+    <div class="badges">
+      <span>Vue 3</span>
+      <span>JavaScript</span>
+      <span>Zero-Trust</span>
+      <span>PDF</span>
+    </div>
+    <div class="badges">
+      <span>GitHub ↗</span>
+    </div>
+  </div>
+</a>
 
-        <a href="https://github.com/esmoliname/vocdata-web" target="_blank" rel="noreferrer" class="project-card"
-          data-categories="ai fullstack">
-          <div class="card-top">
-            <h3>Vocdata.ai</h3>
-            <span class="project-status status-indigo">B2B AI PLATFORM</span>
-          </div>
-          <p data-i18n="projects.p2Desc">
-            Plataforma B2B multilingüe de datos e inteligencia artificial con diseño Liquid Glass.
-          </p>
-          <div class="card-footer">
-            <div class="badges">
-              <span>Next.js</span>
-              <span>TypeScript</span>
-              <span>Liquid Glass</span>
-            </div>
-            <span class="repo-link">GitHub ↗</span>
-          </div>
-        </a>
+<!-- Vocdata.ai: repo + demo -->
+<a href="https://github.com/esmoliname/vocdata-web" target="_blank" rel="noreferrer" class="project-card"
+  data-categories="ai fullstack">
+  <div class="card-top">
+    <h3>Vocdata.ai</h3>
+    <span class="project-status status-indigo" data-i18n="projects.p2Status">AI platform</span>
+  </div>
+  <p data-i18n="projects.p2Desc">
+    Multilingual B2B data and AI platform with Liquid Glass design.
+  </p>
+  <div class="card-footer">
+    <div class="badges">
+      <span>Next.js</span>
+      <span>TypeScript</span>
+      <span>Liquid Glass</span>
+    </div>
+    <div class="badges">
+      <span>GitHub ↗</span>
+    </div>
+  </div>
+</a>
 
-        <a href="https://github.com/esmoliname/signal-app" target="_blank" rel="noreferrer" class="project-card"
-          data-categories="ai fullstack">
-          <div class="card-top">
-            <h3>Signal Intelligence</h3>
-            <span class="project-status status-emerald">100% DEPLOYED</span>
-          </div>
-          <p data-i18n="projects.p3Desc">
-            Plataforma full-stack de agregación y análisis de tendencias en tiempo real con visualización 3D
-            interactiva.
-          </p>
-          <div class="card-footer">
-            <div class="badges">
-              <span>FastAPI</span>
-              <span>Vue 3</span>
-              <span>Three.js</span>
-              <span>Python</span>
-            </div>
-            <span class="repo-link">GitHub ↗</span>
-          </div>
-        </a>
+<!-- Signal Intelligence: repo + demo -->
+<a href="https://github.com/esmoliname/signal-app" target="_blank" rel="noreferrer" class="project-card"
+  data-categories="ai fullstack">
+  <div class="card-top">
+    <h3>Signal Intelligence</h3>
+    <span class="project-status status-emerald" data-i18n="projects.p3Status">Deployed</span>
+  </div>
+  <p data-i18n="projects.p3Desc">
+    Full-stack real-time trend aggregation and analytics platform with interactive 3D visualization.
+  </p>
+  <div class="card-footer">
+    <div class="badges">
+      <span>FastAPI</span>
+      <span>Vue 3</span>
+      <span>Three.js</span>
+      <span>Python</span>
+    </div>
+    <div class="badges">
+      <span>GitHub ↗</span>
+    </div>
+  </div>
+</a>
 
-        <a href="https://github.com/esmoliname/Sistema-de-Triaje-Agr-cola" target="_blank" rel="noreferrer"
-          class="project-card" data-categories="ai fullstack">
-          <div class="card-top">
-            <h3 data-i18n="projects.p4Title">Sistema de Triaje Agrícola</h3>
-            <span class="project-status status-violet">VISION AI</span>
-          </div>
-          <p data-i18n="projects.p4Desc">
-            Diagnóstico fitopatológico asistido por visión artificial para cultivos de banano y piña.
-          </p>
-          <div class="card-footer">
-            <div class="badges">
-              <span>Next.js</span>
-              <span>Gemini Vision</span>
-              <span>Tailwind</span>
-            </div>
-            <span class="repo-link">GitHub ↗</span>
-          </div>
-        </a>
+<!-- Sistema de Triaje Agrícola -->
+<a href="https://github.com/esmoliname/Sistema-de-Triaje-Agr-cola" target="_blank" rel="noreferrer"
+  class="project-card" data-categories="ai fullstack">
+  <div class="card-top">
+    <h3 data-i18n="projects.p4Title">Agricultural Triage System</h3>
+    <span class="project-status status-violet">Computer Vision</span>
+  </div>
+  <p data-i18n="projects.p4Desc">
+    Phytopathological diagnostics powered by computer vision for banana and pineapple crops.
+  </p>
+  <div class="card-footer">
+    <div class="badges">
+      <span>Next.js</span>
+      <span>Gemini Vision</span>
+    </div>
+    <div class="badges">
+      <span>GitHub ↗</span>
+    </div>
+  </div>
+</a>
 
-        <a href="https://github.com/esmoliname/agente-auditor-seguridad" target="_blank" rel="noreferrer"
-          class="project-card" data-categories="ai security">
-          <div class="card-top">
-            <h3 data-i18n="projects.p5Title">Agente Auditor de Seguridad</h3>
-            <span class="project-status status-indigo">APPSEC</span>
-          </div>
-          <p data-i18n="projects.p5Desc">
-            Framework autónomo de auditoría y remediación de vulnerabilidades web con rollback en Git.
-          </p>
-          <div class="card-footer">
-            <div class="badges">
-              <span>Python</span>
-              <span>AppSec</span>
-              <span>Git</span>
-              <span>Automation</span>
-            </div>
-            <span class="repo-link">GitHub ↗</span>
-          </div>
-        </a>
+<!-- Agente Auditor de Seguridad -->
+<a href="https://github.com/esmoliname/agente-auditor-seguridad" target="_blank" rel="noreferrer"
+  class="project-card" data-categories="ai security">
+  <div class="card-top">
+    <h3 data-i18n="projects.p5Title">Security Auditor Agent</h3>
+    <span class="project-status status-indigo">AppSec</span>
+  </div>
+  <p data-i18n="projects.p5Desc">
+    Autonomous web vulnerability auditing and remediation framework with Git rollback.
+  </p>
+  <div class="card-footer">
+    <div class="badges">
+      <span>Python</span>
+      <span>AppSec</span>
+      <span>Git</span>
+      <span>Automation</span>
+    </div>
+    <div class="badges">
+      <span>GitHub ↗</span>
+    </div>
+  </div>
+</a>
 
-        <a href="https://github.com/esmoliname?tab=repositories" target="_blank" rel="noreferrer" class="project-card"
-          data-categories="ai fullstack">
-          <div class="card-top">
-            <h3 data-i18n="projects.p6Title">E-Commerce &amp; Automatizaciones</h3>
-            <span class="project-status status-violet">FULL-STACK</span>
-          </div>
-          <p data-i18n="projects.p6Desc">
-            Tienda online de fragancias (Fragans Jäo), sistemas Laravel y flujos autónomos con IA + talleres prácticos
-            para emprendedores.
-          </p>
-          <div class="card-footer">
-            <div class="badges">
-              <span>Laravel</span>
-              <span>Next.js</span>
-              <span>LLMs</span>
-              <span>n8n</span>
-            </div>
-            <span class="repo-link">GitHub ↗</span>
-          </div>
-        </a>
+<!-- Fragans Jåo: sin repo inventado, solo catálogo Vercel -->
+<a href="#" target="_blank" rel="noreferrer" class="project-card"
+  data-categories="ai fullstack">
+  <div class="card-top">
+    <h3 data-i18n="projects.p6Title">Fragans Jåo</h3>
+    <span class="project-status status-violet">Online store</span>
+  </div>
+  <p data-i18n="projects.p6Desc">
+    Online fragrance and watch store with Laravel backend and autonomous AI workflows.
+  </p>
+  <div class="card-footer">
+    <div class="badges">
+      <span>Laravel</span>
+      <span>Next.js</span>
+    </div>
+    <div class="badges">
+      <!-- No GitHub link when no public repo exists -->
+      <span>Vercel ↗</span>
+    </div>
+  </div>
+</a>
       </div>
 
       <div class="projects-cta-wrap reveal">
@@ -708,10 +803,10 @@ WHERE uptime &gt;= 99.95 ORDER BY impact DESC;</pre>
             aria-label="Perfil de Instagram">
             Instagram
           </a>
+          ${CONTACT_CONFIG.wappNumber ? `<a href="https://wa.me/${CONTACT_CONFIG.wappNumber}" target="_blank" rel="noreferrer" aria-label="Contactar por WhatsApp">WhatsApp</a>` : ''}
         </div>
         <p data-i18n="footer.copyright">
-          © 2026 Esteban Molina Meza. Todos los derechos reservados. · Desarrollador Full-Stack • Ingeniero en TI •
-          Especialista en IA
+          © 2026 Esteban Molina Meza. Todos los derechos reservados. · ${CONTACT_CONFIG.timezone} · Desarrollador Full-Stack • Student of IT Engineering • AI Specialist
         </p>
       </footer>
     </section>
