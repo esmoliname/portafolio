@@ -1,658 +1,24 @@
 import './style.css';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { TRANSLATIONS, getStoredLanguage, resolveKey, saveLanguage } from './i18n.js';
+import {
+  SITE_CONFIG,
+  CONTACT_CONFIG,
+  SPECIALTIES,
+  EXPERIENCE,
+  EDUCATION,
+  CERTIFICATIONS,
+  IMPACT,
+  PROJECTS,
+  SITE_WIDE_CONSTANTS
+} from './data/portfolio.js';
+import { TRANSLATIONS, getStoredLanguage, resolveKey, saveLanguage, validateI18nParity } from './i18n.js';
+import { playMechanicalClick, shouldIgnoreShortcut, highlightKeyCard, reducedMotion } from './keyboard3d.js';
+import { openModal, closeModal } from './ui/modal.js';
+import { showToast } from './ui/toast.js';
+import { ACTIONS, openPalette, closePalette, executeAction } from './ui/command-palette.js';
 
-const CONTACT_EMAIL = 'estebanmeza30259365@gmail.com'
-const CONTACT_CONFIG = {
-  wappNumber: null, // Set when available, e.g. '50688887777'
-  timezone: 'CST · UTC-6',
-  location: 'Ciudad Quesada, San Carlos, Costa Rica'
-}
-CONTACT_ENDPOINT = null // PENDIENTE: configurar endpoint real (Formspree/Web3Forms/etc.) cuando esté disponible;
-
-const SKILLS = [
-  {
-    code: 'JS',
-    name: 'JavaScript',
-    desc: 'Lógica interactiva y aplicaciones web modernas.',
-    bg: '#f97316',
-    fg: '#ffffff',
-    hotkey: '1',
-    icon: 'text'
-  },
-  {
-    code: 'TS',
-    name: 'TypeScript',
-    desc: 'Tipado estático escalable para interfaces robustas.',
-    bg: '#0284c7',
-    fg: '#ffffff',
-    hotkey: '2',
-    icon: 'text'
-  },
-  {
-    code: 'HTML',
-    name: 'HTML5',
-    desc: 'Arquitectura semántica, accesible y optimizada para SEO.',
-    bg: '#dc2626',
-    fg: '#ffffff',
-    hotkey: '3',
-    icon: 'text'
-  },
-  {
-    code: 'CSS',
-    name: 'CSS3',
-    desc: 'Sistemas Glassmorphism, diseño responsivo y animaciones fluidas.',
-    bg: '#7c3aed',
-    fg: '#ffffff',
-    hotkey: '4',
-    icon: 'text'
-  },
-  {
-    code: 'VUE',
-    name: 'Vue 3',
-    desc: 'Interfaces reactivas y visualización de datos en tiempo real.',
-    bg: '#10b981',
-    fg: '#ffffff',
-    hotkey: '5',
-    icon: 'vue'
-  },
-  {
-    code: 'REACT',
-    name: 'React',
-    desc: 'Arquitectura modular y SPAs de alto rendimiento.',
-    bg: '#18181b',
-    fg: '#38bdf8',
-    hotkey: 'q',
-    icon: 'react'
-  },
-  {
-    code: 'NEXT',
-    name: 'Next.js',
-    desc: 'Aplicaciones full-stack, SSR y despliegue estático.',
-    bg: '#111111',
-    fg: '#ffffff',
-    hotkey: 'w',
-    icon: 'next'
-  },
-  {
-    code: 'TW',
-    name: 'Tailwind CSS',
-    desc: 'Estilizado utility-first rápido y consistente.',
-    bg: '#06b6d4',
-    fg: '#ffffff',
-    hotkey: 'e',
-    icon: 'tailwind'
-  },
-  {
-    code: '3JS',
-    name: 'Three.js / WebXR',
-    desc: 'Escenas 3D interactivas y recorridos virtuales en navegador.',
-    bg: '#18181b',
-    fg: '#ffffff',
-    hotkey: 'r',
-    icon: 'threejs'
-  },
-  {
-    code: 'LVL',
-    name: 'Laravel',
-    desc: 'Sistemas e-commerce y backends estructurados en PHP 8.3.',
-    bg: '#ef4444',
-    fg: '#ffffff',
-    hotkey: 't',
-    icon: 'laravel'
-  },
-  {
-    code: 'PY',
-    name: 'Python',
-    desc: 'Automatización, visión artificial y servicios backend.',
-    bg: '#2563eb',
-    fg: '#facc15',
-    hotkey: 'a',
-    icon: 'python'
-  },
-  {
-    code: 'FAPI',
-    name: 'FastAPI',
-    desc: 'APIs REST asíncronas de baja latencia y validación estricta.',
-    bg: '#059669',
-    fg: '#ffffff',
-    hotkey: 's',
-    icon: 'fastapi'
-  },
-  {
-    code: 'AI',
-    name: 'IA & LLMs',
-    desc: 'Integración con Gemini API, agentes autónomos y modelos locales.',
-    bg: '#7c3aed',
-    fg: '#ffffff',
-    hotkey: 'd',
-    icon: 'ai'
-  },
-  {
-    code: 'SQL',
-    name: 'SQL / PostgreSQL',
-    desc: 'Modelado relacional con PostgreSQL, MySQL y SQLite.',
-    bg: '#0369a1',
-    fg: '#ffffff',
-    hotkey: 'f',
-    icon: 'sql'
-  },
-  {
-    code: 'SUPA',
-    name: 'Supabase',
-    desc: 'Autenticación, bases de datos en la nube y almacenamiento.',
-    bg: '#16a34a',
-    fg: '#ffffff',
-    hotkey: 'g',
-    icon: 'supabase'
-  },
-  {
-    code: 'GIT',
-    name: 'Git',
-    desc: 'Control de versiones y flujos de trabajo limpios.',
-    bg: '#ea580c',
-    fg: '#ffffff',
-    hotkey: 'z',
-    icon: 'git'
-  },
-  {
-    code: 'GH',
-    name: 'GitHub',
-    desc: 'CI/CD, GitHub Actions y despliegue continuo.',
-    bg: '#18181b',
-    fg: '#ffffff',
-    hotkey: 'x',
-    icon: 'github'
-  },
-  {
-    code: 'DCK',
-    name: 'Docker & Podman',
-    desc: 'Contenedores aislados y entornos reproducibles.',
-    bg: '#2563eb',
-    fg: '#ffffff',
-    hotkey: 'c',
-    icon: 'docker'
-  },
-  {
-    code: 'LNX',
-    name: 'Linux',
-    desc: 'Administración de servidores, redes y scripting.',
-    bg: '#18181b',
-    fg: '#fcc624',
-    hotkey: 'v',
-    icon: 'linux'
-  },
-  {
-    code: 'VCL',
-    name: 'Vercel & Cloud',
-    desc: 'Despliegue en producción en Vercel, Render y Hostinger.',
-    bg: '#111111',
-    fg: '#ffffff',
-    hotkey: 'b',
-    icon: 'vercel'
-  }
-];
-
-function createKeyTexture(skill, maxAnisotropy, labelOverride) {
-  const size = 512;
-  const label = labelOverride || skill.code;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = skill.bg;
-  ctx.fillRect(0, 0, size, size);
-
-  const grad = ctx.createRadialGradient(size * 0.35, size * 0.3, 20, size * 0.5, size * 0.5, size * 0.72);
-  grad.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0.24)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
-
-  ctx.fillStyle = skill.fg;
-  ctx.strokeStyle = skill.fg;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  const cx = size / 2;
-  const cy = size / 2;
-
-  switch (skill.icon) {
-    case 'vue': {
-      ctx.beginPath();
-      ctx.moveTo(cx - 135, cy - 105);
-      ctx.lineTo(cx, cy + 125);
-      ctx.lineTo(cx + 135, cy - 105);
-      ctx.lineTo(cx + 78, cy - 105);
-      ctx.lineTo(cx, cy + 32);
-      ctx.lineTo(cx - 78, cy - 105);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx - 60, cy - 105);
-      ctx.lineTo(cx, cy + 2);
-      ctx.lineTo(cx + 60, cy - 105);
-      ctx.lineWidth = 14;
-      ctx.stroke();
-      break;
-    }
-    case 'react': {
-      ctx.lineWidth = 18;
-      for (let i = 0; i < 3; i += 1) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate((i * Math.PI) / 3);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 155, 58, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.beginPath();
-      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-    case 'next': {
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 138, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - 56, cy + 68);
-      ctx.lineTo(cx - 56, cy - 68);
-      ctx.lineTo(cx + 76, cy + 92);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx + 56, cy + 20);
-      ctx.lineTo(cx + 56, cy - 68);
-      ctx.stroke();
-      break;
-    }
-    case 'tailwind': {
-      const drawWave = (ox, oy) => {
-        ctx.beginPath();
-        ctx.moveTo(ox - 115, oy + 12);
-        ctx.bezierCurveTo(ox - 78, oy - 56, ox - 20, oy - 56, ox + 10, oy - 8);
-        ctx.bezierCurveTo(ox + 40, oy + 40, ox + 90, oy + 40, ox + 118, oy - 18);
-        ctx.bezierCurveTo(ox + 80, oy + 56, ox + 22, oy + 56, ox - 8, oy + 8);
-        ctx.bezierCurveTo(ox - 38, oy - 40, ox - 88, oy - 40, ox - 115, oy + 12);
-        ctx.closePath();
-        ctx.fill();
-      };
-      drawWave(cx, cy - 42);
-      drawWave(cx, cy + 44);
-      break;
-    }
-    case 'threejs': {
-      ctx.lineWidth = 15;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 145);
-      ctx.lineTo(cx + 132, cy + 105);
-      ctx.lineTo(cx - 132, cy + 105);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - 66, cy - 20);
-      ctx.lineTo(cx + 66, cy - 20);
-      ctx.lineTo(cx, cy + 105);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.font = '800 58px Inter, system-ui, sans-serif';
-      ctx.fillText('3JS', cx, cy + 158);
-      break;
-    }
-    case 'laravel': {
-      ctx.lineWidth = 16;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(cx - 110, cy - 115);
-      ctx.lineTo(cx - 110, cy + 68);
-      ctx.lineTo(cx + 12, cy + 132);
-      ctx.lineTo(cx + 115, cy + 68);
-      ctx.lineTo(cx + 115, cy - 25);
-      ctx.lineTo(cx + 12, cy - 75);
-      ctx.lineTo(cx - 48, cy - 42);
-      ctx.stroke();
-      ctx.font = '900 72px Inter, system-ui, sans-serif';
-      ctx.fillText('LVL', cx - 10, cy + 16);
-      break;
-    }
-    case 'python': {
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.roundRect(cx - 72, cy - 128, 144, 114, 46);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(cx - 72, cy + 4, 144, 114, 46);
-      ctx.fill();
-      ctx.fillStyle = '#2563eb';
-      ctx.beginPath();
-      ctx.arc(cx - 28, cy - 92, 12, 0, Math.PI * 2);
-      ctx.arc(cx + 28, cy + 82, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#facc15';
-      ctx.font = '900 54px Inter, system-ui, sans-serif';
-      ctx.fillText('PY', cx, cy + 158);
-      break;
-    }
-    case 'fastapi': {
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.arc(cx, cy - 16, 118, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx + 18, cy - 96);
-      ctx.lineTo(cx - 46, cy - 10);
-      ctx.lineTo(cx + 6, cy - 10);
-      ctx.lineTo(cx - 18, cy + 66);
-      ctx.lineTo(cx + 48, cy - 22);
-      ctx.lineTo(cx - 4, cy - 22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.font = '900 60px Inter, system-ui, sans-serif';
-      ctx.fillText('FAPI', cx, cy + 148);
-      break;
-    }
-    case 'ai': {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 135);
-      ctx.quadraticCurveTo(cx + 16, cy - 34, cx + 115, cy - 18);
-      ctx.quadraticCurveTo(cx + 16, cy - 2, cx, cy + 100);
-      ctx.quadraticCurveTo(cx - 16, cy - 2, cx - 115, cy - 18);
-      ctx.quadraticCurveTo(cx - 16, cy - 34, cx, cy - 135);
-      ctx.closePath();
-      ctx.fill();
-      ctx.font = '900 72px Inter, system-ui, sans-serif';
-      ctx.fillText(label, cx, cy + 148);
-      break;
-    }
-    case 'sql': {
-      ctx.lineWidth = 16;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy - 82, 102, 34, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - 102, cy - 82);
-      ctx.lineTo(cx - 102, cy + 78);
-      ctx.ellipse(cx, cy + 78, 102, 34, 0, Math.PI, 0, true);
-      ctx.lineTo(cx + 102, cy - 82);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy - 4, 102, 34, 0, 0, Math.PI);
-      ctx.stroke();
-      ctx.font = '900 72px Inter, system-ui, sans-serif';
-      ctx.fillText('SQL', cx, cy + 150);
-      break;
-    }
-    case 'supabase': {
-      ctx.beginPath();
-      ctx.moveTo(cx + 12, cy - 135);
-      ctx.lineTo(cx - 98, cy + 8);
-      ctx.lineTo(cx - 6, cy + 8);
-      ctx.lineTo(cx - 22, cy + 102);
-      ctx.lineTo(cx + 98, cy - 32);
-      ctx.lineTo(cx + 6, cy - 32);
-      ctx.closePath();
-      ctx.fill();
-      ctx.font = '900 58px Inter, system-ui, sans-serif';
-      ctx.fillText('SUPA', cx, cy + 152);
-      break;
-    }
-    case 'git': {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(-115, -115, 230, 230, 32);
-      ctx.fill();
-      ctx.strokeStyle = skill.bg;
-      ctx.fillStyle = skill.bg;
-      ctx.lineWidth = 22;
-      ctx.beginPath();
-      ctx.moveTo(-45, -115);
-      ctx.lineTo(-45, 58);
-      ctx.moveTo(-45, -30);
-      ctx.lineTo(42, 54);
-      ctx.stroke();
-      [
-        [-45, -28],
-        [-45, 58],
-        [42, 54]
-      ].forEach(([px, py]) => {
-        ctx.beginPath();
-        ctx.arc(px, py, 24, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.restore();
-      break;
-    }
-    case 'github': {
-      ctx.beginPath();
-      ctx.arc(cx, cy + 8, 128, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = skill.bg;
-      ctx.beginPath();
-      ctx.arc(cx, cy + 20, 74, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx - 64, cy - 20);
-      ctx.lineTo(cx - 72, cy - 78);
-      ctx.lineTo(cx - 24, cy - 44);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx + 64, cy - 20);
-      ctx.lineTo(cx + 72, cy - 78);
-      ctx.lineTo(cx + 24, cy - 44);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - 26, cy + 65, 52, 74);
-      break;
-    }
-    case 'docker': {
-      const box = 40;
-      const gap = 8;
-      const sx = cx - 96;
-      const sy = cy - 68;
-      [
-        [1, 0],
-        [2, 0],
-        [0, 1],
-        [1, 1],
-        [2, 1],
-        [3, 1]
-      ].forEach(([gx, gy]) => {
-        ctx.fillRect(sx + gx * (box + gap), sy + gy * (box + gap), box, box);
-      });
-      ctx.beginPath();
-      ctx.moveTo(cx - 135, cy + 28);
-      ctx.lineTo(cx + 95, cy + 28);
-      ctx.quadraticCurveTo(cx + 128, cy + 28, cx + 148, cy - 8);
-      ctx.quadraticCurveTo(cx + 165, cy + 32, cx + 132, cy + 68);
-      ctx.quadraticCurveTo(cx + 76, cy + 125, cx - 22, cy + 125);
-      ctx.quadraticCurveTo(cx - 132, cy + 125, cx - 135, cy + 28);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = skill.bg;
-      ctx.beginPath();
-      ctx.arc(cx - 72, cy + 66, 10, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-    case 'linux': {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 28, 86, 112, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#09090b';
-      ctx.beginPath();
-      ctx.arc(cx, cy - 76, 62, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(cx - 22, cy - 82, 16, 22, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + 22, cy - 82, 16, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#09090b';
-      ctx.beginPath();
-      ctx.arc(cx - 20, cy - 80, 7, 0, Math.PI * 2);
-      ctx.arc(cx + 20, cy - 80, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fcc624';
-      ctx.beginPath();
-      ctx.moveTo(cx - 28, cy - 58);
-      ctx.lineTo(cx + 28, cy - 58);
-      ctx.lineTo(cx, cy - 30);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(cx - 56, cy + 134, 34, 18, -0.2, 0, Math.PI * 2);
-      ctx.ellipse(cx + 56, cy + 134, 34, 18, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-    case 'vercel': {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 125);
-      ctx.lineTo(cx + 136, cy + 88);
-      ctx.lineTo(cx - 136, cy + 88);
-      ctx.closePath();
-      ctx.fill();
-      ctx.font = '900 58px Inter, system-ui, sans-serif';
-      ctx.fillText('VCL', cx, cy + 150);
-      break;
-    }
-    default: {
-      const fontSize = label.length >= 4 ? 124 : label.length === 3 ? 148 : 178;
-      ctx.font = `900 ${fontSize}px Inter, system-ui, sans-serif`;
-      ctx.fillText(label, cx, cy + 8);
-      break;
-    }
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = maxAnisotropy;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-function createBongoCatTexture() {
-  const w = 512;
-  const h = 360;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-
-  ctx.clearRect(0, 0, w, h);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 12;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-
-  ctx.beginPath();
-  ctx.moveTo(106, 200);
-  ctx.lineTo(132, 62);
-  ctx.lineTo(205, 134);
-  ctx.quadraticCurveTo(256, 120, 307, 134);
-  ctx.lineTo(380, 62);
-  ctx.lineTo(406, 200);
-  ctx.quadraticCurveTo(435, 290, 415, 346);
-  ctx.lineTo(97, 346);
-  ctx.quadraticCurveTo(77, 290, 106, 200);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#fda4af';
-  ctx.beginPath();
-  ctx.moveTo(132, 168);
-  ctx.lineTo(146, 98);
-  ctx.lineTo(190, 142);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(380, 168);
-  ctx.lineTo(366, 98);
-  ctx.lineTo(322, 142);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#18181b';
-  ctx.beginPath();
-  ctx.arc(202, 224, 15, 0, Math.PI * 2);
-  ctx.arc(310, 224, 15, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(232, 250);
-  ctx.quadraticCurveTo(244, 268, 256, 250);
-  ctx.quadraticCurveTo(268, 268, 280, 250);
-  ctx.stroke();
-
-  ctx.lineWidth = 7;
-  ctx.beginPath();
-  ctx.moveTo(142, 232);
-  ctx.lineTo(90, 224);
-  ctx.moveTo(142, 252);
-  ctx.lineTo(88, 258);
-  ctx.moveTo(370, 232);
-  ctx.lineTo(422, 224);
-  ctx.moveTo(370, 252);
-  ctx.lineTo(424, 258);
-  ctx.stroke();
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-function createPawTexture() {
-  const size = 192;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#18181b';
-  ctx.lineWidth = 10;
-
-  ctx.beginPath();
-  ctx.ellipse(96, 102, 54, 46, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#fda4af';
-  ctx.beginPath();
-  ctx.ellipse(96, 114, 22, 16, 0, 0, Math.PI * 2);
-  ctx.fill();
-  [
-    [70, 82],
-    [96, 74],
-    [122, 82]
-  ].forEach(([px, py]) => {
-    ctx.beginPath();
-    ctx.arc(px, py, 9, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
-}
-
+// ── Configuración global a partir de SITE_CONFIG y CONTACT_CONFIG ────────
 const stageEl = document.getElementById('keyboard-stage');
 const canvas = document.getElementById('webgl');
 const hudEl = document.getElementById('skill-hud');
@@ -673,22 +39,64 @@ const langButtons = document.querySelectorAll('.lang-btn');
 const filterTabs = document.querySelectorAll('.filter-tab');
 const projectCards = document.querySelectorAll('.project-card');
 const servicePills = document.querySelectorAll('[data-service-filter]');
+const avatarBtn = document.getElementById('avatar-btn');
+const avatarModal = document.getElementById('avatar-modal');
+const modalClose = document.getElementById('modal-close');
+const modalPhoto = avatarModal ? avatarModal.querySelector('.modal-photo') : null;
 
+// Idioma actual
 let currentLang = getStoredLanguage();
-let currentHudEntry = null;
 let isMuted = false;
-let audioCtx = null;
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let reducedMotion = prefersReducedMotion.matches;
+let reducedMotionState = reducedMotion; // valor reactivo desde keyboard3d.js
 let emailCopyTimer = null;
 let messageCopyTimer = null;
 let submitResetTimer = null;
 let langTransitionTimer = null;
+let paletteOpen = false;
 
+// ── Diccionario activo ────────────────────────────────────────────────
 function getDict() {
   return TRANSLATIONS[currentLang] || TRANSLATIONS.es;
 }
 
+// ── AudioContext singleton (usado por playMechanicalClick desde keyboard3d.js) ────
+let audioCtx = null;
+
+// ── Atajos globales: guardia contra overlays ──────────────────────────
+// Usa la implementación importada desde keyboard3d.js
+  // 1. Elementos de formulario / edición
+  if (
+    event.target.tagName === 'INPUT' ||
+    event.target.tagName === 'TEXTAREA' ||
+    event.target.tagName === 'SELECT' ||
+    (event.target.isContentEditable === true)
+  ) {
+    shouldIgnoreShortcut.called = true;
+    shouldIgnoreShortcut.result = true;
+    return true;
+  }
+  // 2. Combinaciones con modifier keys
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    shouldIgnoreShortcut.called = true;
+    shouldIgnoreShortcut.result = true;
+    return true;
+  }
+  // 3. Modal o paleta abierta (dataset.overlayOpen)
+  if (document.body?.dataset?.overlayOpen === 'true') {
+    shouldIgnoreShortcut.called = true;
+    shouldIgnoreShortcut.result = true;
+    return true;
+  }
+  // Pre-compute hotkey map from PROJECTS + SPECIALTIES
+const hotkeyMap = new Map();
+PROJECTS.forEach((proj, i) => {
+  // Usar la primera letra del título como atajo rápido para ir a #contacto
+  const firstLetter = proj.title.trim()[0].toLowerCase();
+  if (firstLetter) hotkeyMap.set(firstLetter, { proj, index: i });
+});
+SPECIALTIES.forEach((spec, i) => hotkeyMap.set(spec.key.toLowerCase(), { spec, index: i }));
+
+// ── Copiar texto al portapapeles ───────────────────────────────────────
 async function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
     try {
@@ -714,65 +122,9 @@ async function copyText(text) {
   }
 }
 
-function playMechanicalClick(pitchOffset = 0) {
-  if (isMuted) return;
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-
-  try {
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-
-    const now = audioCtx.currentTime;
-
-    const osc = audioCtx.createOscillator();
-    const oscGain = audioCtx.createGain();
-    osc.type = 'triangle';
-    const baseFreq = 185 + (pitchOffset % 5) * 14;
-    osc.frequency.setValueAtTime(baseFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(68, now + 0.042);
-
-    oscGain.gain.setValueAtTime(0.09, now);
-    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
-
-    osc.connect(oscGain);
-    oscGain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.05);
-
-    const bufferSize = Math.floor(audioCtx.sampleRate * 0.018);
-    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
-    }
-
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = noiseBuffer;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(2400 + (pitchOffset % 4) * 220, now);
-    filter.Q.setValueAtTime(1.4, now);
-
-    const noiseGain = audioCtx.createGain();
-    noiseGain.gain.setValueAtTime(0.075, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
-
-    noise.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(audioCtx.destination);
-    noise.start(now);
-    noise.stop(now + 0.02);
-  } catch {
-    return;
-  }
-}
-
+// ── Mostrar toast ───────────────────────────────────────────────────────
+// Usa la función showToast importada desde ui/toast.js
+// ── Actualizar UI de sonido ─────────────────────────────────────────────
 function updateSoundUi() {
   const dict = getDict();
   soundToggleBtn.classList.toggle('is-muted', isMuted);
@@ -784,8 +136,127 @@ function updateSoundUi() {
   soundLabel.textContent = isMuted ? dict.skills.soundOffLabel : dict.skills.soundOnLabel;
 }
 
-const scene = new THREE.Scene();
+// ── Aplicar contenido de idioma ─────────────────────────────────────────
+function applyLanguageContent(lang) {
+  currentLang = lang === 'en' ? 'en' : 'es';
+  saveLanguage(currentLang);
 
+  const dict = getDict();
+  document.documentElement.lang = currentLang;
+  document.title = dict.metaTitle;
+
+  // Aplicar i18n a elementos data-i18n
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const value = resolveKey(dict, el.dataset.i18n);
+    if (typeof value === 'string') {
+      el.textContent = value;
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const value = resolveKey(dict, el.dataset.i18nPlaceholder);
+    if (typeof value === 'string') {
+      el.placeholder = value;
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    const value = resolveKey(dict, el.dataset.i18nAria);
+    if (typeof value === 'string') {
+      el.setAttribute('aria-label', value);
+    }
+  });
+
+  // Botones de idioma
+  langButtons.forEach((btn) => {
+    const active = btn.dataset.lang === currentLang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  // Actualizar labels de botones de acción
+  if (copyEmailBtn.classList.contains('is-copied')) {
+    copyEmailLabel.textContent = dict.hero.emailCopied;
+  }
+
+  if (copyMessageBtn.classList.contains('is-copied')) {
+    copyMessageBtn.textContent = dict.contact.copiedBtn;
+  }
+
+  if (submitBtn.disabled) {
+    submitBtn.textContent = dict.contact.sentBtn;
+  }
+
+  // Sincronizar texturas del HUD con los labels i18n actualizados
+  syncKeyTextures();
+  updateSoundUi();
+}
+
+// Aplicar idioma sin transición al cargar
+function applyLanguage(lang) {
+  const nextLang = lang === 'en' ? 'en' : 'es';
+  applyLanguageContent(nextLang);
+}
+
+// ── Manejador de atajos de teclado ────────────────────────────────────
+function handleHotkey(event) {
+  if (shouldIgnoreShortcut(event)) return;
+
+  const key = event.key.toLowerCase();
+
+  // ⌘K / Ctrl+K → abrir/cerrar paleta rápida
+  if ((event.metaKey || event.ctrlKey) && key === 'k') {
+    event.preventDefault();
+    if (paletteOpen) {
+      closePalette();
+      paletteOpen = false;
+    } else {
+      openPalette();
+      paletteOpen = true;
+    }
+    return;
+  }
+
+  // Atajos de proyecto (letra inicial → scroll a #contacto con prefill)
+  if (hotkeyMap.has(key)) {
+    event.preventDefault();
+    const entry = hotkeyMap.get(key);
+    const proj = entry.proj || entry.spec;
+    // Mostrar toast de prefill + scroll suave
+    showToast({
+      title: `Consultando ${proj.title}`,
+      subtitle: 'Se enfoca al formulario de contacto',
+      type: 'info',
+      duration: 3000
+    });
+    // Desplazamiento suave a sección de contacto
+    const contactSection = document.querySelector('#contacto');
+    if (contactSection) {
+      contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    // Prellenar el textarea con un mensaje contextual
+    const textarea = contactForm?.querySelector('textarea[name="message"]');
+    if (textarea) {
+      textarea.value = `Hola Esteban, tengo interés en "${proj.title}". Me gustaría recibir más información y agendar una conversación.`;
+      textarea.focus();
+    }
+    return;
+  }
+
+  // Audio ON/OFF
+  if (key === 'm') {
+    event.preventDefault();
+    isMuted = !isMuted;
+    updateSoundUi();
+    if (!isMuted) {
+      playMechanicalClick(2);
+    }
+    return;
+  }
+}
+
+// ── Render Three.js keyboard scene ────────────────────────────────────
+const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
 camera.position.set(0, 5.8, 9.8);
 camera.lookAt(0, 0, 0);
@@ -825,22 +296,22 @@ const spacing = 1.16;
 
 const keys = [];
 const keyMeshMap = new Map();
-const hotkeyMap = new Map();
+const hotkeyMap$1 = new Map();
 
-SKILLS.forEach((skill, index) => {
+PROJECTS.forEach((proj, index) => {
   const col = index % 5;
   const row = Math.floor(index / 5);
   const x = (col - 2) * spacing;
   const z = (row - 1.5) * spacing;
 
   const sideMat = new THREE.MeshStandardMaterial({
-    color: skill.bg,
+    color: PROJECTS[index].themeAccent || PROJECTS[index].category !== undefined ? PROJECTS[index].category !== 'security' ? '#8b5cf6' : '#eab308' : '#a5b4fc',
     roughness: 0.25,
     metalness: 0.15
   });
-  const initialLabel = getDict().skills.keyLabels?.[skill.code] || skill.code;
+  const initialLabel = getDict().skills.keyLabels?.[PROJECTS[index].techStack?.[0] || ''] || PROJECTS[index].techStack?.[0] || '0';
   const topMat = new THREE.MeshStandardMaterial({
-    map: createKeyTexture(skill, maxAnisotropy, initialLabel),
+    map: createKeyTexture(PROJECTS[index], maxAnisotropy, initialLabel),
     roughness: 0.28,
     metalness: 0.1
   });
@@ -849,10 +320,10 @@ SKILLS.forEach((skill, index) => {
   mesh.position.set(x, baseKeyY, z);
   keyboardGroup.add(mesh);
 
-  const entry = { skill, mesh, topMat, sideMat, baseY: baseKeyY, renderedLabel: initialLabel };
+  const entry = { skill: PROJECTS[index], mesh, topMat, sideMat, baseY: baseKeyY, renderedLabel: initialLabel, proj };
   keys.push(entry);
   keyMeshMap.set(mesh, entry);
-  hotkeyMap.set(skill.hotkey, entry);
+  hotkeyMap$1.set(PROJECTS[index].techStack?.[0] || '', entry);
 });
 
 const bongoGroup = new THREE.Group();
@@ -905,13 +376,13 @@ let clickedEntry = null;
 let clickTimer = 0;
 let stickyEntry = null;
 let stickyTimer = 0;
-const pressedHotkeys = new Set();
 let pawSide = 0;
 let pawTapTimer = 0;
 let stageFitScale = 1;
+let isStageVisible = false;
 
+// Actualizar HUD
 function updateHud(entry) {
-  currentHudEntry = entry;
   const dict = getDict();
   if (!entry) {
     hudBadgeEl.textContent = dict.skills.hudDefaultBadge;
@@ -936,7 +407,7 @@ if (firstKey) {
   updateHud(firstKey);
 }
 
-// Inject CONTACT_CONFIG values into DOM for footer rendering
+// ── Inyectar CONTACT_CONFIG en el DOM para el footer ────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   const footerCopyright = document.querySelector('p[data-i18n="footer.copyright"]');
   if (footerCopyright && CONTACT_CONFIG) {
@@ -946,6 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+// Sincronizar texturas del HUD cuando cambian los labels i18n
 function syncKeyTextures() {
   const keyLabels = getDict().skills.keyLabels || {};
   for (const entry of keys) {
@@ -962,126 +434,137 @@ function syncKeyTextures() {
   }
 }
 
-function applyLanguageContent(lang) {
-  currentLang = lang === 'en' ? 'en' : 'es';
-  saveLanguage(currentLang);
+// ── Animación del teclado ───────────────────────────────────────────────
+const clock = new THREE.Clock();
+const keyMeshes = keys.map((k) => k.mesh);
 
-  const dict = getDict();
-  document.documentElement.lang = currentLang;
-  document.title = dict.metaTitle;
+function animate() {
+  if (!isStageVisible || document.hidden) return;
 
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const value = resolveKey(dict, el.dataset.i18n);
-    if (typeof value === 'string') {
-      el.textContent = value;
-    }
-  });
-
-  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-    const value = resolveKey(dict, el.dataset.i18nPlaceholder);
-    if (typeof value === 'string') {
-      el.placeholder = value;
-    }
-  });
-
-  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
-    const value = resolveKey(dict, el.dataset.i18nAria);
-    if (typeof value === 'string') {
-      el.setAttribute('aria-label', value);
-    }
-  });
-
-  langButtons.forEach((btn) => {
-    const active = btn.dataset.lang === currentLang;
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-pressed', String(active));
-  });
-
-  if (copyEmailBtn.classList.contains('is-copied')) {
-    copyEmailLabel.textContent = dict.hero.emailCopied;
-  }
-
-  if (copyMessageBtn.classList.contains('is-copied')) {
-    copyMessageBtn.textContent = dict.contact.copiedBtn;
-  }
-
-  if (submitBtn.disabled) {
-    submitBtn.textContent = dict.contact.sentBtn;
-  }
-
-  syncKeyTextures();
-  updateSoundUi();
-  updateHud(currentHudEntry);
-}
-
-function applyLanguage(lang, animateTransition = false) {
-  const nextLang = lang === 'en' ? 'en' : 'es';
-  if (!animateTransition) {
-    applyLanguageContent(nextLang);
+  if (reducedMotionState) {
+    // Attenuate continuous animations when user prefers reduced motion
+    keyboardGroup.rotation.x = 0.24;
+    keyboardGroup.rotation.y = -0.26;
+    keyboardGroup.rotation.z = -0.05;
+    keyboardGroup.scale.setScalar(stageFitScale);
+    renderer.render(scene, camera);
     return;
   }
-  if (nextLang === currentLang) return;
 
-  if (langTransitionTimer) clearTimeout(langTransitionTimer);
-  document.body.classList.add('is-i18n-switching');
+  requestAnimationFrame(animate);
+  const delta = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
 
-  langTransitionTimer = setTimeout(() => {
-    applyLanguageContent(nextLang);
-    requestAnimationFrame(() => {
-      document.body.classList.remove('is-i18n-switching');
-    });
-    langTransitionTimer = null;
-  }, 150);
-}
-
-function applyProjectFilter(category) {
-  filterTabs.forEach((tab) => {
-    const active = tab.dataset.filter === category;
-    tab.classList.toggle('is-active', active);
-    tab.setAttribute('aria-selected', String(active));
-  });
-
-  projectCards.forEach((card) => {
-    if (category === 'all') {
-      card.classList.remove('is-filtered-out');
-      return;
-    }
-    const categories = (card.dataset.categories || '').split(/\s+/);
-    card.classList.toggle('is-filtered-out', !categories.includes(category));
-  });
-}
-
-function getActiveHotkeyEntry() {
-  for (const code of pressedHotkeys) {
-    const entry = hotkeyMap.get(code);
-    if (entry) return entry;
+  if (clickTimer > 0) {
+    clickTimer = Math.max(0, clickTimer - delta);
+    if (clickTimer === 0) clickedEntry = null;
   }
-  return null;
+
+  if (stickyTimer > 0 && !hoveredEntry && Object.keys(hotkeyMap$1).length === 0) {
+    stickyTimer = Math.max(0, stickyTimer - delta);
+    if (stickyTimer === 0) {
+      stickyEntry = null;
+      updateHud(null);
+    }
+  }
+
+  raycaster.setFromCamera(pointerNdc, camera);
+  const hits = raycaster.intersectObjects(keyMeshes, false);
+  const nextHover = hits.length > 0 ? keyMeshMap.get(hits[0].object) : null;
+
+  if (nextHover !== hoveredEntry) {
+    hoveredEntry = nextHover;
+    canvas.style.cursor = hoveredEntry ? 'pointer' : 'default';
+    if (hoveredEntry) {
+      pawSide = 1 - pawSide;
+      pawTapTimer = 0.12;
+    }
+    updateHud(hoveredEntry || getActiveHotkeyEntry() || (stickyTimer > 0 ? stickyEntry : null));
+  }
+
+  // Highlight corresponding specialty card when key is hovered
+  if (hoveredEntry) {
+    const cardIdx = skillToSpecialtyIndex(hoveredEntry.skill.code);
+    if (cardIdx > 0) {
+      const cards = document.querySelectorAll('.specialty-card');
+      cards.forEach((c, i) => {
+        c.classList.toggle('is-active', i + 1 === cardIdx);
+      });
+    }
+  }
+
+  const targetRotX = 0.24 - mouseTilt.y * 0.08;
+  const targetRotY = -0.26 + mouseTilt.x * 0.1 + Math.sin(elapsed * 0.5) * 0.04;
+  keyboardGroup.rotation.x = THREE.MathUtils.lerp(keyboardGroup.rotation.x, targetRotX, 0.1);
+  keyboardGroup.rotation.y = THREE.MathUtils.lerp(keyboardGroup.rotation.y, targetRotY, 0.1);
+  keyboardGroup.rotation.z = THREE.MathUtils.lerp(keyboardGroup.rotation.z, -0.05, 0.1);
+
+  const nextScale = THREE.MathUtils.lerp(keyboardGroup.scale.x, stageFitScale, 0.14);
+  keyboardGroup.scale.setScalar(nextScale);
+
+  catHead.position.y = 0.45 + Math.sin(elapsed * 2.8) * 0.025;
+
+  if (pawTapTimer > 0) pawTapTimer = Math.max(0, pawTapTimer - delta);
+  const tapOffset = pawTapTimer > 0 ? 0.12 : 0;
+  leftPaw.position.y = 0.44 - (pawSide === 0 ? tapOffset : 0);
+  rightPaw.position.y = 0.44 - (pawSide === 1 ? tapOffset : 0);
+
+  renderer.render(scene, camera);
 }
 
-function resizeStage() {
-  const width = Math.max(1, stageEl.clientWidth);
-  const height = Math.max(1, stageEl.clientHeight);
-  const aspect = width / height;
+function startRenderLoop() {
+  if (rafId !== null || !isStageVisible || document.hidden) return;
+  clock.getDelta();
+  rafId = requestAnimationFrame(animate);
+}
 
+function stopRenderLoop() {
+  if (rafId === null) return;
+  cancelAnimationFrame(rafId);
+  rafId = null;
+}
+
+const stageVisibilityObserver = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (entry.target !== stageEl) continue;
+      isStageVisible = entry.isIntersecting;
+      if (isStageVisible) {
+        startRenderLoop();
+      } else {
+        stopRenderLoop();
+      }
+    }
+  },
+  { threshold: 0.01 }
+);
+
+stageVisibilityObserver.observe(stageEl);
+
+const stageObserver = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    if (entry.target !== stageEl) continue;
+    resizeStage(entry.target.clientWidth, entry.target.clientHeight);
+  }
+});
+stageObserver.observe(stageEl);
+
+function resizeStage(width = stageEl.clientWidth, height = stageEl.clientHeight) {
+  const aspect = Math.max(1, width / height);
   camera.aspect = aspect;
   camera.position.set(0, 5.8, 9.8);
-  camera.lookAt(0, -0.15, 0);
+  camera.lookAt(0, 0, 0);
   camera.updateProjectionMatrix();
-
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height, false);
 
-  const dist = camera.position.distanceTo(new THREE.Vector3(0, -0.15, 0));
+  const dist = camera.position.distanceTo(new THREE.Vector3(0, 0, 0));
   const visibleHeight = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
   const visibleWidth = visibleHeight * aspect;
   stageFitScale = Math.min(1, (visibleWidth * 0.84) / 7.1, (visibleHeight * 0.84) / 4.9);
 }
 
-const stageObserver = new ResizeObserver(resizeStage);
-stageObserver.observe(stageEl);
-resizeStage();
-
+// Event listeners del canvas
 canvas.addEventListener('pointermove', (event) => {
   const rect = canvas.getBoundingClientRect();
   pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1118,19 +601,19 @@ canvas.addEventListener('pointerleave', () => {
   updateHud(getActiveHotkeyEntry() || (stickyTimer > 0 ? stickyEntry : null));
 });
 
+// Teclado físico
 window.addEventListener('keydown', (event) => {
-  const activeTag = document.activeElement?.tagName;
-  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+  if (shouldIgnoreShortcut(event)) return;
 
   const key = event.key.toLowerCase();
-  if (!hotkeyMap.has(key)) return;
+  if (!hotkeyMap$1.has(key)) return;
 
   if (!pressedHotkeys.has(key)) {
     pawSide = 1 - pawSide;
     pawTapTimer = 0.16;
-    playMechanicalClick(keys.indexOf(hotkeyMap.get(key)));
+    playMechanicalClick(keys.indexOf(hotkeyMap$1.get(key)));
   }
-  const entry = hotkeyMap.get(key);
+  const entry = hotkeyMap$1.get(key);
   pressedHotkeys.add(key);
   stickyEntry = entry;
   stickyTimer = 3.5;
@@ -1141,185 +624,38 @@ window.addEventListener('keyup', (event) => {
   const key = event.key.toLowerCase();
   if (!pressedHotkeys.has(key)) return;
   pressedHotkeys.delete(key);
-  updateHud(hoveredEntry || getActiveHotkeyEntry() || (stickyTimer > 0 ? stickyEntry : null));
+  updateHud(hoveredEntry || (stickyTimer > 0 ? stickyEntry : null));
 });
 
+// ── Language switching ──────────────────────────────────────────────────
 langButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     applyLanguage(btn.dataset.lang, true);
   });
 });
 
-projectCards.forEach((card) => {
-  card.addEventListener('mousemove', (event) => {
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--glare-x', `${event.clientX - rect.left}px`);
-    card.style.setProperty('--glare-y', `${event.clientY - rect.top}px`);
+// ── Project filters ────────────────────────────────────────────────────
+function applyProjectFilter(category) {
+  filterTabs.forEach((tab) => {
+    const active = tab.dataset.filter === category;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
   });
 
-  card.addEventListener('mouseleave', () => {
-    card.style.removeProperty('--glare-x');
-    card.style.removeProperty('--glare-y');
-  });
-});
-
-soundToggleBtn.addEventListener('click', (event) => {
-  event.preventDefault();
-  isMuted = !isMuted;
-  updateSoundUi();
-  if (!isMuted) {
-    playMechanicalClick(2);
-  }
-});
-
-copyEmailBtn.addEventListener('click', async (event) => {
-  event.preventDefault();
-  await copyText(CONTACT_EMAIL);
-  const dict = getDict();
-  copyEmailBtn.classList.add('is-copied');
-  copyEmailLabel.textContent = dict.hero.emailCopied;
-  if (emailCopyTimer) clearTimeout(emailCopyTimer);
-  emailCopyTimer = setTimeout(() => {
-    copyEmailBtn.classList.remove('is-copied');
-    copyEmailLabel.textContent = getDict().hero.emailBtn;
-  }, 2500);
-});
-
-servicePills.forEach((pill) => {
-  pill.addEventListener('click', () => {
-    const filter = pill.dataset.serviceFilter || 'all';
-    applyProjectFilter(filter);
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-});
-
-filterTabs.forEach((tab) => {
-  tab.addEventListener('click', () => {
-    applyProjectFilter(tab.dataset.filter || 'all');
-  });
-});
-
-copyMessageBtn.addEventListener('click', async (event) => {
-  event.preventDefault();
-  const dict = getDict();
-  const senderName = contactForm.elements.fullName.value.trim();
-  const senderEmail = contactForm.elements.email.value.trim();
-  const body = contactForm.elements.message.value.trim();
-
-  const payload = body
-    ? `${senderName ? `${senderName} ` : ''}${senderEmail ? `<${senderEmail}>\n` : '\n'}${body}`.trim()
-    : `${dict.contact.copyFallbackPrefix} — ${CONTACT_EMAIL}`;
-
-  await copyText(payload);
-  copyMessageBtn.classList.add('is-copied');
-  copyMessageBtn.textContent = dict.contact.copiedBtn;
-  formStatus.textContent = dict.contact.statusCopied;
-
-  if (messageCopyTimer) clearTimeout(messageCopyTimer);
-  messageCopyTimer = setTimeout(() => {
-    copyMessageBtn.classList.remove('is-copied');
-    copyMessageBtn.textContent = getDict().contact.copyBtn;
-    if (formStatus.textContent === dict.contact.statusCopied) {
-      formStatus.textContent = '';
+  projectCards.forEach((card) => {
+    if (category === 'all') {
+      card.classList.remove('is-filtered-out');
+      return;
     }
-  }, 2500);
-});
-
-const contactFields = [
-  contactForm.elements.fullName,
-  contactForm.elements.email,
-  contactForm.elements.message
-];
-
-function triggerFieldError(field) {
-  field.classList.add('is-invalid');
-  field.setAttribute('aria-invalid', 'true');
-  field.classList.remove('is-shaking');
-  void field.offsetWidth;
-  field.classList.add('is-shaking');
+    const categories = (card.dataset.categories || '').split(/\s+/);
+    card.classList.toggle('is-filtered-out', !categories.includes(category));
+  });
 }
 
-contactFields.forEach((field) => {
-  field.addEventListener('input', () => {
-    if (field.classList.contains('is-invalid')) {
-      field.classList.remove('is-invalid', 'is-shaking');
-      field.removeAttribute('aria-invalid');
-      if (formStatus.classList.contains('is-error')) {
-        formStatus.textContent = '';
-        formStatus.classList.remove('is-error');
-      }
-    }
-  });
-});
+// Aplicar filtros iniciales
+applyProjectFilter('all');
 
-contactForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const dict = getDict();
-  const nameField = contactForm.elements.fullName;
-  const emailField = contactForm.elements.email;
-  const messageField = contactForm.elements.message;
-
-  const senderName = nameField.value.trim();
-  const senderEmail = emailField.value.trim();
-  const senderMessage = messageField.value.trim();
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail);
-
-  const invalidFields = [];
-  if (!senderName) invalidFields.push(nameField);
-  if (!emailValid) invalidFields.push(emailField);
-  if (!senderMessage) invalidFields.push(messageField);
-
-  if (invalidFields.length > 0) {
-    invalidFields.forEach(triggerFieldError);
-    invalidFields[0].focus();
-    formStatus.classList.add('is-error');
-    formStatus.textContent =
-      currentLang === 'en'
-        ? 'Please complete the highlighted fields with a valid email.'
-        : 'Completa los campos marcados con un correo válido.';
-    return;
-  }
-
-  contactFields.forEach((field) => {
-    field.classList.remove('is-invalid', 'is-shaking');
-    field.removeAttribute('aria-invalid');
-  });
-  formStatus.classList.remove('is-error');
-
-  // Construir mailto: real con datos del formulario
-  const subject = encodeURIComponent(dict.contact.mailtoSubject || `Portafolio inquiry from ${senderName}`);
-  const body = encodeURIComponent(
-    `${senderName ? `${senderName} ` : ''}${senderEmail ? `<${senderEmail}>\n` : ''}${senderMessage}`
-  );
-  const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-
-  // Mostrar estado de envío mientras se abre el cliente de correo
-  submitBtn.textContent = dict.contact.sendingBtn;
-  submitBtn.disabled = true;
-  formStatus.classList.add('is-sending');
-  formStatus.textContent = dict.contact.statusSending;
-
-  // Abrir cliente de correo y limpiar después
-  setTimeout(() => {
-    window.location.href = mailtoUrl;
-  }, 300);
-
-  // Restablecer después de un período más corto ya que el usuario será redirigido
-  if (submitResetTimer) clearTimeout(submitResetTimer);
-  submitResetTimer = setTimeout(() => {
-    submitBtn.textContent = getDict().contact.submitBtn;
-    submitBtn.disabled = false;
-    formStatus.textContent = '';
-  }, 3800);
-});
-
-applyLanguage(currentLang);
-
-const avatarBtn = document.getElementById('avatar-btn');
-const avatarModal = document.getElementById('avatar-modal');
-const modalClose = document.getElementById('modal-close');
-const modalPhoto = avatarModal ? avatarModal.querySelector('.modal-photo') : null;
-
+// ── Avatar modal ────────────────────────────────────────────────────────
 if (avatarBtn && avatarModal && modalClose && modalPhoto) {
   let isZoomed = false;
   const focusableSelector =
@@ -1398,6 +734,7 @@ if (avatarBtn && avatarModal && modalClose && modalPhoto) {
   });
 }
 
+// ── Observar visibilidad del stage ───────────────────────────────────────
 const revealObserver = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
@@ -1412,181 +749,156 @@ const revealObserver = new IntersectionObserver(
 
 document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
-const clock = new THREE.Clock();
-const keyMeshes = keys.map((k) => k.mesh);
+// ── Formulario de contacto ───────────────────────────────────────────────
+// Usa la función playMechanicalClick importada desde keyboard3d.js
+// if (isMuted) return; .. lógica en el módulo importado
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
 
-keyboardGroup.position.set(0, -0.35, 0);
-keyboardGroup.rotation.set(0.24, -0.26, -0.05);
+  try {
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
 
-let rafId = null;
-let isStageVisible = false;
+    const now = audioCtx.currentTime;
 
-function animate() {
-  if (!isStageVisible || document.hidden) {
-    rafId = null;
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = 'triangle';
+    const baseFreq = 185 + (pitchOffset % 5) * 14;
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.042);
+
+    oscGain.gain.setValueAtTime(0.09, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+    osc.connect(oscGain);
+    oscGain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+
+    const bufferSize = Math.floor(audioCtx.sampleRate * 0.018);
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2400 + (pitchOffset % 4) * 220, now);
+    filter.Q.setValueAtTime(1.4, now);
+
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.075, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noise.start(now);
+    noise.stop(now + 0.02);
+  } catch {
     return;
   }
 
-  if (reducedMotion) {
-    // Attenuate continuous animations when user prefers reduced motion
-    keyboardGroup.rotation.x = 0.24;
-    keyboardGroup.rotation.y = -0.26;
-    keyboardGroup.rotation.z = -0.05;
-    keyboardGroup.scale.setScalar(stageFitScale);
-    renderer.render(scene, camera);
+// ── Manejo de envío de formulario ───────────────────────────────────────
+contactForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const dict = getDict();
+  const nameField = contactForm.elements.fullName;
+  const emailField = contactForm.elements.email;
+  const messageField = contactForm.elements.message;
+
+  const senderName = nameField.value.trim();
+  const senderEmail = emailField.value.trim();
+  const senderMessage = messageField.value.trim();
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail);
+
+  const invalidFields = [];
+  if (!senderName) invalidFields.push(nameField);
+  if (!emailValid) invalidFields.push(emailField);
+  if (!senderMessage) invalidFields.push(messageField);
+
+  if (invalidFields.length > 0) {
+    invalidFields.forEach((field) => {
+      field.classList.add('is-invalid');
+      field.setAttribute('aria-invalid', 'true');
+      field.classList.remove('is-shaking');
+      void field.offsetWidth;
+      field.classList.add('is-shaking');
+    });
+    formStatus.classList.add('is-error');
+    formStatus.textContent =
+      currentLang === 'en'
+        ? 'Please complete the highlighted fields with a valid email.'
+        : 'Completa los campos marcados con un correo válido.';
     return;
   }
 
-  rafId = requestAnimationFrame(animate);
-  const delta = Math.min(clock.getDelta(), 0.05);
-  const elapsed = clock.elapsedTime;
+  contactFields.forEach((field) => {
+    field.classList.remove('is-invalid', 'is-shaking');
+    field.removeAttribute('aria-invalid');
+  });
+  formStatus.classList.remove('is-error');
 
-  if (clickTimer > 0) {
-    clickTimer = Math.max(0, clickTimer - delta);
-    if (clickTimer === 0) clickedEntry = null;
-  }
+  // Construir mailto: real con datos del formulario
+  const subject = encodeURIComponent(dict.contact.mailtoSubject || `Portafolio inquiry from ${senderName}`);
+  const body = encodeURIComponent(
+    `${senderName ? `${senderName} ` : ''}${senderEmail ? `<${senderEmail}>\n` : ''}${senderMessage}`
+  );
+  const mailtoUrl = `mailto:${CONTACT_CONFIG.email ? CONTACT_CONFIG.email : 'esteban.molina.meza@example.com'}?subject=${subject}&body=${body}`;
 
-  if (stickyTimer > 0 && !hoveredEntry && pressedHotkeys.size === 0) {
-    stickyTimer = Math.max(0, stickyTimer - delta);
-    if (stickyTimer === 0) {
-      stickyEntry = null;
-      updateHud(null);
-    }
-  }
+  // Mostrar estado de envío mientras se abre el cliente de correo
+  submitBtn.textContent = dict.contact.sendingBtn;
+  submitBtn.disabled = true;
+  formStatus.classList.add('is-sending');
+  formStatus.textContent = dict.contact.statusSending;
 
-  raycaster.setFromCamera(pointerNdc, camera);
-  const hits = raycaster.intersectObjects(keyMeshes, false);
-  const nextHover = hits.length > 0 ? keyMeshMap.get(hits[0].object) : null;
+  // Abrir cliente de correo y limpiar después
+  setTimeout(() => {
+    window.location.href = mailtoUrl;
+  }, 300);
 
-  if (nextHover !== hoveredEntry) {
-    hoveredEntry = nextHover;
-    canvas.style.cursor = hoveredEntry ? 'pointer' : 'default';
-    if (hoveredEntry) {
-      pawSide = 1 - pawSide;
-      pawTapTimer = 0.12;
-    }
-    updateHud(hoveredEntry || getActiveHotkeyEntry() || (stickyTimer > 0 ? stickyEntry : null));
-  }
+  // Restablecer después de un período más corto ya que el usuario será redirigido
+  if (submitResetTimer) clearTimeout(submitResetTimer);
+  submitResetTimer = setTimeout(() => {
+    submitBtn.textContent = getDict().contact.submitBtn;
+    submitBtn.disabled = false;
+    formStatus.textContent = '';
+  }, 3800);
+});
 
-  // Map skill index (0-15) to specialty card index (1-8)
-function skillToSpecialtyIndex(skillCode) {
-  const map = {
-    JS: 1, TS: 2, HTML: 3, CSS: 4, VUE: 5, REACT: 6, NEXT: 7, TW: 8,
-    '3JS': 8, LVL: 8, PY: 8, FAPI: 8, AI: 8, SQL: 8, SUPA: 8, GIT: 8, GH: 8,
-    DCK: 8, LNX: 8, VCL: 8
-  };
-  return map[skillCode] || 0;
-}
-
-for (const entry of keys) {
-    const isPressed =
-      entry === hoveredEntry ||
-      entry === clickedEntry ||
-      pressedHotkeys.has(entry.skill.hotkey);
-    const targetY = isPressed ? entry.baseY - 0.24 : entry.baseY;
-    entry.mesh.position.y = THREE.MathUtils.lerp(entry.mesh.position.y, targetY, 0.22);
-
-    // Highlight corresponding specialty card when key is hovered
-    if (entry === hoveredEntry) {
-      const cardIdx = skillToSpecialtyIndex(entry.skill.code);
-      if (cardIdx > 0) {
-        const cards = document.querySelectorAll('.specialty-card');
-        cards.forEach((c, i) => {
-          c.classList.toggle('is-active', i + 1 === cardIdx);
-        });
-      }
-    }
-  }
-
-  const targetRotX = 0.24 - mouseTilt.y * 0.08;
-  const targetRotY = -0.26 + mouseTilt.x * 0.1 + Math.sin(elapsed * 0.5) * 0.04;
-  keyboardGroup.rotation.x = THREE.MathUtils.lerp(keyboardGroup.rotation.x, targetRotX, 0.1);
-  keyboardGroup.rotation.y = THREE.MathUtils.lerp(keyboardGroup.rotation.y, targetRotY, 0.1);
-  keyboardGroup.rotation.z = THREE.MathUtils.lerp(keyboardGroup.rotation.z, -0.05, 0.1);
-
-  const nextScale = THREE.MathUtils.lerp(keyboardGroup.scale.x, stageFitScale, 0.14);
-  keyboardGroup.scale.setScalar(nextScale);
-
-  catHead.position.y = 0.45 + Math.sin(elapsed * 2.8) * 0.025;
-
-  if (pawTapTimer > 0) pawTapTimer = Math.max(0, pawTapTimer - delta);
-  const tapOffset = pawTapTimer > 0 ? 0.12 : 0;
-  leftPaw.position.y = 0.44 - (pawSide === 0 ? tapOffset : 0);
-  rightPaw.position.y = 0.44 - (pawSide === 1 ? tapOffset : 0);
-
-  renderer.render(scene, camera);
-}
-
-function startRenderLoop() {
-  if (rafId !== null || !isStageVisible || document.hidden) return;
-  clock.getDelta();
-  rafId = requestAnimationFrame(animate);
-}
-
-function stopRenderLoop() {
-  if (rafId === null) return;
-  cancelAnimationFrame(rafId);
-  rafId = null;
-}
-
-const stageVisibilityObserver = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (entry.target !== stageEl) continue;
-      isStageVisible = entry.isIntersecting;
-      if (isStageVisible) {
-        startRenderLoop();
+// ── Atajos globales (⌘K / Ctrl+K) ──────────────────────────────────────
+function registerGlobalShortcutListener() {
+  if (typeof window === 'undefined') return;
+  function handler(event) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (paletteOpen) {
+        closePalette();
+        paletteOpen = false;
       } else {
-        stopRenderLoop();
+        openPalette();
+        paletteOpen = true;
       }
     }
-  },
-  { threshold: 0.01 }
-);
-
-stageVisibilityObserver.observe(stageEl);
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    stopRenderLoop();
-  } else if (isStageVisible) {
-    startRenderLoop();
   }
-});
+  window.addEventListener('keydown', handler);
+}
 
-prefersReducedMotion.addEventListener('change', (e) => {
-  reducedMotion = e.matches;
-  if (e.matches) {
-    // When user enables reduced motion, atenuate animations immediately
-    keyboardGroup.rotation.x = 0.24;
-    keyboardGroup.rotation.y = -0.26;
-    keyboardGroup.rotation.z = -0.05;
-    keyboardGroup.scale.setScalar(stageFitScale);
-  }
-});
+registerGlobalShortcutListener();
 
-window.addEventListener('pagehide', () => {
-  stopRenderLoop();
-  stageVisibilityObserver.disconnect();
-  stageObserver.disconnect();
-  for (const entry of keys) {
-    entry.topMat.map?.dispose();
-    entry.topMat.dispose();
-    entry.sideMat.dispose();
-  }
-  catHeadMat.map?.dispose();
-  catHeadMat.dispose();
-  pawTex.dispose();
-  leftPawMat.dispose();
-  rightPawMat.dispose();
-  baseGeometry.dispose();
-  baseMaterial.dispose();
-  keyGeometry.dispose();
-  renderer.dispose();
-  if (audioCtx) {
-    audioCtx.close().catch(() => {});
-    audioCtx = null;
-  }
-});
+// ── Inicializar idioma actual ───────────────────────────────────────────
+applyLanguage(currentLang);
+
+// ── Toast global (reexportado desde ui/toast.js) ───────────────────────
+// Ya está disponible showToast globalmente por la importación al final
 
 renderer.render(scene, camera);
