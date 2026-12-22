@@ -4,6 +4,8 @@
  * ES/EN localization, and full sync with document.body.dataset.overlayOpen.
  */
 
+import { playWhoosh, playTick } from './sound.js';
+
 let controller = null;
 let activeState = null;
 
@@ -24,6 +26,7 @@ function setOverlayState(isOpen) {
  *   isAudioMuted: () => boolean,
  *   getProjects: () => Array<{id: string, title: string}>,
  *   onNavigate: (sectionId: string) => void,
+ *   onOpenAboutStory?: () => void,
  *   onSwitchLanguage: (lang: 'es'|'en') => void,
  *   onToggleAudio: () => void,
  *   onCopyEmail: () => void,
@@ -53,6 +56,14 @@ function buildCommands() {
   ];
 
   const actions = [
+    {
+      id: 'act-about-story',
+      group: p.groupActions,
+      label: p.openAboutStory,
+      shortcut: 'BIO',
+      keywords: 'about bio story letter mas sobre mi historia perfil',
+      run: () => controller.onOpenAboutStory?.(),
+    },
     {
       id: 'act-lang',
       group: p.groupActions,
@@ -111,10 +122,14 @@ export function isPaletteOpen() {
   return activeState !== null;
 }
 
-export function closePalette() {
+export function closePalette({ silent = false } = {}) {
   if (!activeState) return;
   const { backdrop, keydownHandler, prevFocus, prevOverflow } = activeState;
   activeState = null;
+
+  if (!silent) {
+    playWhoosh('close');
+  }
 
   document.removeEventListener('keydown', keydownHandler, true);
   backdrop.classList.remove('is-open');
@@ -130,6 +145,16 @@ export function closePalette() {
   if (prevFocus && typeof prevFocus.focus === 'function') {
     requestAnimationFrame(() => prevFocus.focus());
   }
+}
+
+export function movePaletteSelection(delta) {
+  if (!activeState || typeof activeState.moveSelection !== 'function') return;
+  activeState.moveSelection(delta);
+}
+
+export function confirmPaletteSelection() {
+  if (!activeState || typeof activeState.confirmSelection !== 'function') return;
+  activeState.confirmSelection();
 }
 
 export function openPalette() {
@@ -274,6 +299,17 @@ export function openPalette() {
     renderList();
   });
 
+  const moveSelection = (delta) => {
+    if (filtered.length === 0) return;
+    selectedIndex = (selectedIndex + delta + filtered.length) % filtered.length;
+    updateSelectionHighlight();
+    playTick(selectedIndex);
+  };
+
+  const confirmSelection = () => {
+    runSelected(selectedIndex);
+  };
+
   const keydownHandler = (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -291,25 +327,19 @@ export function openPalette() {
 
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      if (filtered.length > 0) {
-        selectedIndex = (selectedIndex + 1) % filtered.length;
-        updateSelectionHighlight();
-      }
+      moveSelection(1);
       return;
     }
 
     if (event.key === 'ArrowUp') {
       event.preventDefault();
-      if (filtered.length > 0) {
-        selectedIndex = (selectedIndex - 1 + filtered.length) % filtered.length;
-        updateSelectionHighlight();
-      }
+      moveSelection(-1);
       return;
     }
 
     if (event.key === 'Enter') {
       event.preventDefault();
-      runSelected(selectedIndex);
+      confirmSelection();
     }
   };
 
@@ -321,8 +351,9 @@ export function openPalette() {
   setOverlayState(true);
   document.body.appendChild(backdrop);
   document.addEventListener('keydown', keydownHandler, true);
+  playWhoosh('open');
 
-  activeState = { backdrop, keydownHandler, prevFocus, prevOverflow };
+  activeState = { backdrop, keydownHandler, prevFocus, prevOverflow, moveSelection, confirmSelection };
   renderList();
 
   requestAnimationFrame(() => {

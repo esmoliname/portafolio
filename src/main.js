@@ -28,10 +28,20 @@ import {
   formatTemplate,
   validateI18nParity,
 } from './i18n.js';
-import { initKeyboard3D } from './keyboard3d.js';
-import { openModal } from './ui/modal.js';
+import { initKeyboard3D, shouldIgnoreShortcut } from './keyboard3d.js';
+import { openModal, closeModal, isModalOpen, triggerModalPrimaryAction } from './ui/modal.js';
 import { showToast } from './ui/toast.js';
-import { initCommandPalette, togglePalette } from './ui/command-palette.js';
+import {
+  initCommandPalette,
+  togglePalette,
+  closePalette,
+  isPaletteOpen,
+  movePaletteSelection,
+  confirmPaletteSelection,
+} from './ui/command-palette.js';
+import { playTick, playChime, isSoundMuted, toggleSoundMute, onSoundStateChange } from './ui/sound.js';
+import { initPs5Backdrop } from './ui/ps5-backdrop.js';
+import { initGamepad } from './ui/gamepad.js';
 
 if (import.meta.env.DEV) {
   validateI18nParity();
@@ -41,11 +51,16 @@ if (import.meta.env.DEV) {
 let currentLang = getStoredLanguage();
 let activeProjectFilter = 'all';
 let activeCertFilter = 'all';
+let projectViewMode = typeof window !== 'undefined' && window.innerWidth >= 900 ? 'showcase' : 'grid';
+let activeShowcaseProjectId = PROJECTS[0]?.id || 'p1';
+let isProjectsInteractive = false;
 let emailCopyTimer = null;
 let directEmailCopyTimer = null;
 let submitResetTimer = null;
 let langTransitionTimer = null;
 let prefillGlowTimer = null;
+
+const ps5Backdrop = initPs5Backdrop();
 
 function getDict() {
   return TRANSLATIONS[currentLang] || TRANSLATIONS.es;
@@ -111,12 +126,12 @@ function getActiveSocialProfiles() {
   return list.filter((item) => Boolean(item.href));
 }
 
-// ── Editorial Abstract SVG Artwork for Projects (16:10, Apple Dark Pro) ─────
+// ── Editorial Abstract SVG Artwork for Projects (16:9 panoramic, Dark Pro) ───
 function createProjectArtworkSvg(visualType) {
   switch (visualType) {
     case 'arkik':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-arkik" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
@@ -143,7 +158,7 @@ function createProjectArtworkSvg(visualType) {
         </svg>`;
     case 'vocdata':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-voc" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#6366f1" stop-opacity="0.24"/>
@@ -166,7 +181,7 @@ function createProjectArtworkSvg(visualType) {
         </svg>`;
     case 'signal':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-sig" x1="0" y1="250" x2="400" y2="0" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#059669" stop-opacity="0.2"/>
@@ -185,7 +200,7 @@ function createProjectArtworkSvg(visualType) {
         </svg>`;
     case 'agri':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-agri" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
@@ -202,7 +217,7 @@ function createProjectArtworkSvg(visualType) {
         </svg>`;
     case 'appsec':
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 12 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-sec" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.26"/>
@@ -224,25 +239,86 @@ function createProjectArtworkSvg(visualType) {
     case 'fragans':
     default:
       return `
-        <svg class="project-art-svg" viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="project-art-svg" viewBox="0 0 400 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
-            <linearGradient id="g-fra" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#c084fc" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.08"/>
+            <linearGradient id="g-fra-bg" x1="0" y1="0" x2="400" y2="225" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.22"/>
+              <stop offset="52%" stop-color="#1e1b2e" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.18"/>
+            </linearGradient>
+            <radialGradient id="g-fra-aura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(148 122) rotate(90) scale(96 112)">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.26"/>
+              <stop offset="55%" stop-color="#a855f7" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="g-fra-glass" x1="94" y1="68" x2="206" y2="196" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+              <stop offset="28%" stop-color="#c4b5fd" stop-opacity="0.09"/>
+              <stop offset="68%" stop-color="#0f0f17" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.18"/>
+            </linearGradient>
+            <linearGradient id="g-fra-liquid" x1="104" y1="112" x2="194" y2="188" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+              <stop offset="55%" stop-color="#c084fc" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.3"/>
+            </linearGradient>
+            <linearGradient id="g-fra-cap" x1="120" y1="30" x2="178" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.46"/>
+              <stop offset="45%" stop-color="#94a3b8" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.65"/>
+            </linearGradient>
+            <linearGradient id="g-fra-sheen" x1="106" y1="76" x2="178" y2="186" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.36"/>
+              <stop offset="42%" stop-color="#ffffff" stop-opacity="0.04"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="g-fra-floor" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 202) scale(86 14)">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.28"/>
+              <stop offset="55%" stop-color="#a78bfa" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="g-fra-panel" x1="234" y1="42" x2="366" y2="188" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.025"/>
             </linearGradient>
           </defs>
-          <rect width="400" height="250" fill="url(#g-fra)"/>
-          <rect x="134" y="42" width="56" height="22" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)"/>
-          <rect x="148" y="64" width="28" height="14" fill="rgba(255,255,255,0.08)"/>
-          <rect x="104" y="78" width="116" height="132" rx="22" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)"/>
-          <rect x="122" y="114" width="80" height="58" rx="10" fill="rgba(139,92,246,0.14)" stroke="rgba(167,139,250,0.4)"/>
-          <rect x="136" y="136" width="52" height="6" rx="3" fill="#fafafa"/>
-          <rect x="144" y="150" width="36" height="5" rx="2.5" fill="rgba(255,255,255,0.4)"/>
-          <rect x="242" y="88" width="120" height="114" rx="16" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.1)"/>
-          <rect x="258" y="110" width="72" height="8" rx="4" fill="#c4b5fd"/>
-          <rect x="258" y="130" width="88" height="7" rx="3.5" fill="rgba(255,255,255,0.2)"/>
-          <rect x="258" y="148" width="64" height="7" rx="3.5" fill="rgba(255,255,255,0.14)"/>
-          <rect x="258" y="170" width="54" height="16" rx="8" fill="rgba(139,92,246,0.32)" stroke="rgba(167,139,250,0.5)"/>
+          <rect width="400" height="225" fill="url(#g-fra-bg)"/>
+          <ellipse cx="148" cy="122" rx="112" ry="96" fill="url(#g-fra-aura)"/>
+          <!-- Subtle horology chronograph ring behind flacon -->
+          <circle cx="96" cy="116" r="56" stroke="rgba(251,191,36,0.18)" stroke-width="1.2" stroke-dasharray="3 6"/>
+          <circle cx="96" cy="116" r="42" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+          <line x1="96" y1="116" x2="96" y2="86" stroke="rgba(251,191,36,0.45)" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="96" y1="116" x2="116" y2="124" stroke="rgba(255,255,255,0.35)" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- Pedestal reflection -->
+          <ellipse cx="150" cy="202" rx="86" ry="12" fill="url(#g-fra-floor)"/>
+          <!-- Crystal flacon cap & metallic collar -->
+          <rect x="122" y="28" width="56" height="26" rx="6" fill="url(#g-fra-cap)" stroke="rgba(255,255,255,0.36)" stroke-width="1.2"/>
+          <line x1="132" y1="33" x2="168" y2="33" stroke="rgba(255,255,255,0.48)" stroke-width="1.2" stroke-linecap="round"/>
+          <rect x="136" y="54" width="28" height="14" rx="2" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.48)" stroke-width="1"/>
+          <!-- Sculpted glass bottle body -->
+          <rect x="94" y="68" width="112" height="128" rx="20" fill="url(#g-fra-glass)" stroke="rgba(255,255,255,0.28)" stroke-width="1.3"/>
+          <!-- Inner glass bevel & essence fill -->
+          <rect x="103" y="77" width="94" height="110" rx="14" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+          <path d="M104 114 C124 108 176 120 196 112 V173 C196 181 190 186 182 186 H118 C110 186 104 181 104 173 Z" fill="url(#g-fra-liquid)"/>
+          <!-- Diagonal crystal highlight reflection -->
+          <path d="M110 74 L132 74 L108 164 L102 152 Z" fill="url(#g-fra-sheen)"/>
+          <line x1="192" y1="84" x2="192" y2="174" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- Frosted couture label plaque -->
+          <rect x="114" y="106" width="72" height="54" rx="9" fill="rgba(10,10,16,0.72)" stroke="rgba(251,191,36,0.45)" stroke-width="1.1"/>
+          <rect x="128" y="122" width="44" height="5.5" rx="2.75" fill="#fafafa"/>
+          <rect x="136" y="135" width="28" height="4" rx="2" fill="#fcd34d" fill-opacity="0.8"/>
+          <rect x="132" y="146" width="36" height="3.5" rx="1.75" fill="rgba(255,255,255,0.34)"/>
+          <!-- Translucent storefront telemetry / catalog card -->
+          <rect x="234" y="42" width="136" height="146" rx="16" fill="url(#g-fra-panel)" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/>
+          <circle cx="252" cy="60" r="3.5" fill="#34d399"/>
+          <rect x="264" y="56.5" width="56" height="7" rx="3.5" fill="rgba(255,255,255,0.32)"/>
+          <rect x="248" y="78" width="108" height="38" rx="9" fill="rgba(139,92,246,0.16)" stroke="rgba(167,139,250,0.42)"/>
+          <rect x="260" y="90" width="58" height="6" rx="3" fill="#e9d5ff"/>
+          <rect x="260" y="101" width="40" height="4.5" rx="2.25" fill="rgba(251,191,36,0.75)"/>
+          <rect x="248" y="126" width="50" height="22" rx="7" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+          <rect x="306" y="126" width="50" height="22" rx="7" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+          <rect x="248" y="158" width="108" height="18" rx="9" fill="rgba(139,92,246,0.32)" stroke="rgba(196,181,253,0.55)"/>
+          <rect x="280" y="164.5" width="44" height="5" rx="2.5" fill="#fafafa"/>
         </svg>`;
   }
 }
@@ -250,13 +326,19 @@ function createProjectArtworkSvg(visualType) {
 // ── DOM References ───────────────────────────────────────────────────────────
 const navbar = document.getElementById('site-navbar');
 const navLinks = document.querySelectorAll('.nav-links a[data-nav-section]');
+const railLinks = document.querySelectorAll('#section-rail a[data-rail-section]');
+const navSoundBtn = document.getElementById('nav-sound-btn');
+const navSoundOn = document.getElementById('nav-sound-on');
+const navSoundOff = document.getElementById('nav-sound-off');
 const cmdPaletteBtn = document.getElementById('cmd-palette-btn');
 const langSwitcher = document.getElementById('lang-switcher');
 const langButtons = document.querySelectorAll('.lang-btn');
 const avatarBtn = document.getElementById('avatar-btn');
+const moreAboutBtn = document.getElementById('more-about-btn');
 const heroMetricsEl = document.getElementById('hero-metrics');
 const servicesGridEl = document.getElementById('services-grid');
 const heroConnectRowEl = document.getElementById('hero-connect-row');
+const skillsSectionEl = document.getElementById('skills');
 const specialtiesGridEl = document.getElementById('specialties-grid');
 const experienceTimelineEl = document.getElementById('experience-timeline');
 const educationTimelineEl = document.getElementById('education-timeline');
@@ -265,9 +347,16 @@ const certsLinkedinLink = document.getElementById('certs-linkedin-link');
 const certFiltersEl = document.getElementById('cert-filters');
 const certsGroupsEl = document.getElementById('certs-groups');
 const venturesGridEl = document.getElementById('ventures-grid');
+const projectsSectionEl = document.getElementById('projects');
 const projectFiltersEl = document.getElementById('project-filters');
 const filterTabs = document.querySelectorAll('.filter-tab');
+const projectViewSwitcherEl = document.getElementById('project-view-switcher');
+const viewModeButtons = document.querySelectorAll('.view-mode-btn');
+const projectShowcaseEl = document.getElementById('project-showcase');
+const showcaseStageEl = document.getElementById('showcase-stage');
+const showcaseStripEl = document.getElementById('showcase-strip');
 const projectsGridEl = document.getElementById('projects-grid');
+const projectsGithubLink = document.getElementById('projects-github-link');
 const contactTimezoneEl = document.getElementById('contact-timezone');
 const directEmailLink = document.getElementById('direct-email-link');
 const copyDirectEmailBtn = document.getElementById('copy-direct-email-btn');
@@ -277,6 +366,44 @@ const contactForm = document.getElementById('contact-form');
 const formStatus = document.getElementById('form-status');
 const submitBtn = contactForm.querySelector('.submit-btn');
 const footerSocialsEl = document.getElementById('footer-socials');
+
+// ── Dynamic Section Ambient Accent ───────────────────────────────────────────
+function setSectionAmbient(sectionEl, { hex, rgb } = {}) {
+  if (!sectionEl || !rgb) return;
+  sectionEl.style.setProperty('--ambient-rgb', rgb);
+  if (hex) {
+    sectionEl.style.setProperty('--ambient-color', hex);
+  }
+  ps5Backdrop.setAmbientAccent(rgb);
+}
+
+// ── Global Navbar Audio Toggle Sync ──────────────────────────────────────────
+function updateNavSoundUi() {
+  if (!navSoundBtn) return;
+  const dict = getDict();
+  const muted = isSoundMuted();
+  navSoundBtn.classList.toggle('is-muted', muted);
+  navSoundBtn.setAttribute('aria-pressed', String(muted));
+  navSoundBtn.setAttribute('aria-label', muted ? dict.nav.soundOffAria : dict.nav.soundOnAria);
+  navSoundBtn.title = muted ? dict.nav.soundOffTitle : dict.nav.soundOnTitle;
+  navSoundOn?.classList.toggle('is-hidden', muted);
+  navSoundOff?.classList.toggle('is-hidden', !muted);
+}
+
+function handleGlobalAudioToggle() {
+  const muted = toggleSoundMute();
+  const dict = getDict();
+  showToast({
+    title: muted ? dict.toast.audioMutedTitle : dict.toast.audioEnabledTitle,
+    type: 'info',
+    duration: 2000,
+  });
+}
+
+onSoundStateChange(updateNavSoundUi);
+if (navSoundBtn) {
+  navSoundBtn.addEventListener('click', handleGlobalAudioToggle);
+}
 
 // ── Segmented Control Indicator Positioning ──────────────────────────────────
 function syncSegmentedIndicator(container) {
@@ -298,6 +425,7 @@ function syncAllSegmentedControls() {
   syncSegmentedIndicator(langSwitcher);
   syncSegmentedIndicator(certFiltersEl);
   syncSegmentedIndicator(projectFiltersEl);
+  syncSegmentedIndicator(projectViewSwitcherEl);
 }
 
 // ── Renderers (Single Source of Truth -> DOM) ────────────────────────────────
@@ -394,12 +522,16 @@ function renderSocialLinks() {
       link.href = profile.href;
       link.target = '_blank';
       link.rel = 'noreferrer';
+      link.className = 'footer-social-icon';
       link.setAttribute('aria-label', profile.label);
-      link.textContent = profile.label;
+      link.title = profile.label;
+      link.innerHTML = SOCIAL_ICONS[profile.key] || '';
       footerSocialsEl.appendChild(link);
     });
   }
 }
+
+let activeSpecialtyIndex = null;
 
 function renderSpecialties() {
   if (!specialtiesGridEl) return;
@@ -408,6 +540,9 @@ function renderSpecialties() {
     const card = document.createElement('article');
     card.className = 'specialty-card';
     card.dataset.specialtyIndex = String(spec.index);
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-expanded', 'false');
 
     const idx = document.createElement('span');
     idx.className = 'specialty-index';
@@ -422,16 +557,45 @@ function renderSpecialties() {
     desc.dataset.i18n = spec.descKey;
     desc.textContent = t(spec.descKey);
 
+    const activateCard = () => {
+      const next = activeSpecialtyIndex === spec.index ? null : spec.index;
+      highlightSpecialtyCard(next);
+      playTick(spec.index);
+      if (next !== null) {
+        setSectionAmbient(skillsSectionEl, { hex: spec.themeAccent, rgb: spec.themeAccentRgb });
+        if (typeof keyboard3d?.focusSpecialty === 'function') {
+          keyboard3d.focusSpecialty(next);
+        }
+      }
+    };
+
+    card.addEventListener('pointerenter', () => {
+      setSectionAmbient(skillsSectionEl, { hex: spec.themeAccent, rgb: spec.themeAccentRgb });
+    });
+    card.addEventListener('focus', () => {
+      setSectionAmbient(skillsSectionEl, { hex: spec.themeAccent, rgb: spec.themeAccentRgb });
+    });
+    card.addEventListener('click', activateCard);
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activateCard();
+      }
+    });
+
     card.append(idx, title, desc);
     specialtiesGridEl.appendChild(card);
   });
 }
 
 function highlightSpecialtyCard(index) {
+  activeSpecialtyIndex = index;
   const cards = specialtiesGridEl?.querySelectorAll('.specialty-card') || [];
   cards.forEach((card) => {
     const cardIdx = Number(card.dataset.specialtyIndex);
-    card.classList.toggle('is-active', index !== null && cardIdx === index);
+    const active = index !== null && cardIdx === index;
+    card.classList.toggle('is-active', active);
+    card.setAttribute('aria-expanded', String(active));
   });
 }
 
@@ -584,21 +748,33 @@ function renderTrajectory() {
   }
 }
 
+const CERT_TIER_ICONS = {
+  certification:
+    '<svg class="cert-tier-icon tier-platinum" viewBox="0 0 16 16" fill="none" aria-hidden="true"><polygon points="8,1.2 14,5.4 11.8,14.2 4.2,14.2 2,5.4" stroke="currentColor" stroke-width="1.35" fill="currentColor" fill-opacity="0.16"/><polygon points="8,4.2 10.7,6.6 9.6,11.2 6.4,11.2 5.3,6.6" fill="currentColor" fill-opacity="0.72"/></svg>',
+  badge:
+    '<svg class="cert-tier-icon tier-gold" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3" fill="currentColor" fill-opacity="0.14"/><path d="M8 4.1 9.1 6.7 11.9 7 9.8 8.9 10.4 11.6 8 10.2 5.6 11.6 6.2 8.9 4.1 7 6.9 6.7Z" fill="currentColor"/></svg>',
+  training:
+    '<svg class="cert-tier-icon tier-bronze" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8 13.4 4.2V8.6C13.4 11.5 11.1 13.4 8 14.4 4.9 13.4 2.6 11.5 2.6 8.6V4.2L8 1.8Z" stroke="currentColor" stroke-width="1.3" fill="currentColor" fill-opacity="0.14"/><path d="M5.6 8.1 7.2 9.7 10.5 6.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
 const CERT_KIND_META = {
   certification: {
     i18nKey: 'experience.certKindCertification',
     filterKey: 'experience.certFilters.certification',
-    badgeClass: 'is-certification',
+    badgeClass: 'is-certification is-tier-platinum',
+    tierIcon: CERT_TIER_ICONS.certification,
   },
   badge: {
     i18nKey: 'experience.certKindBadge',
     filterKey: 'experience.certFilters.badge',
-    badgeClass: 'is-badge',
+    badgeClass: 'is-badge is-tier-gold',
+    tierIcon: CERT_TIER_ICONS.badge,
   },
   training: {
     i18nKey: 'experience.certKindTraining',
     filterKey: 'experience.certFilters.training',
-    badgeClass: 'is-training',
+    badgeClass: 'is-training is-tier-bronze',
+    tierIcon: CERT_TIER_ICONS.training,
   },
 };
 
@@ -623,7 +799,10 @@ function renderCertFilters() {
     btn.setAttribute('aria-selected', String(spec.value === activeCertFilter));
     btn.dataset.i18n = spec.labelKey;
     btn.textContent = t(spec.labelKey);
-    btn.addEventListener('click', () => applyCertFilter(spec.value));
+    btn.addEventListener('click', () => {
+      playTick(1);
+      applyCertFilter(spec.value);
+    });
     certFiltersEl.appendChild(btn);
   });
 }
@@ -647,6 +826,10 @@ function applyCertFilter(kind) {
     const countEl = groupEl.querySelector('.cert-group-count');
     if (countEl) {
       countEl.textContent = String(visibleCount);
+    }
+    const gridEl = groupEl.querySelector('.cert-group-grid');
+    if (gridEl) {
+      gridEl.dataset.visibleCount = String(visibleCount);
     }
     groupEl.classList.toggle('is-filtered-out', visibleCount === 0);
   });
@@ -698,6 +881,7 @@ function renderCertifications() {
 
     const grid = document.createElement('div');
     grid.className = 'cert-group-grid';
+    grid.dataset.visibleCount = String(items.length);
 
     items.forEach((cert) => {
       const kindMeta = CERT_KIND_META[cert.kind] || CERT_KIND_META.training;
@@ -719,8 +903,11 @@ function renderCertifications() {
 
       const kindBadge = document.createElement('span');
       kindBadge.className = `cert-kind-badge ${kindMeta.badgeClass}`;
-      kindBadge.dataset.i18n = kindMeta.i18nKey;
-      kindBadge.textContent = t(kindMeta.i18nKey);
+      kindBadge.innerHTML = kindMeta.tierIcon || '';
+      const kindLabel = document.createElement('span');
+      kindLabel.dataset.i18n = kindMeta.i18nKey;
+      kindLabel.textContent = t(kindMeta.i18nKey);
+      kindBadge.appendChild(kindLabel);
       topRow.appendChild(kindBadge);
 
       if (cert.date) {
@@ -806,6 +993,66 @@ function renderContactTopics() {
   }
 }
 
+function inquireAboutWorkshop() {
+  const dict = getDict();
+  const contactSection = document.getElementById('contact');
+  const messageField = contactForm?.elements?.message;
+
+  if (contactSection) {
+    contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (contactTopicEl) {
+    contactTopicEl.value = 'other';
+  }
+
+  if (messageField) {
+    messageField.value = dict.ventures.v1InquireTemplate;
+    messageField.classList.remove('is-invalid', 'is-shaking');
+    messageField.removeAttribute('aria-invalid');
+    messageField.classList.remove('is-prefilled');
+    void messageField.offsetWidth;
+    messageField.classList.add('is-prefilled');
+
+    if (prefillGlowTimer) clearTimeout(prefillGlowTimer);
+    prefillGlowTimer = setTimeout(() => {
+      messageField.classList.remove('is-prefilled');
+    }, 1600);
+
+    setTimeout(() => {
+      messageField.focus({ preventScroll: true });
+    }, 320);
+  }
+
+  showToast({
+    title: dict.ventures.v1InquireToastTitle,
+    subtitle: dict.ventures.v1InquireToastSubtitle,
+    type: 'success',
+    duration: 3400,
+  });
+}
+
+function jumpToProjectCard(projectId) {
+  if (activeProjectFilter !== 'all') {
+    applyProjectFilter('all');
+  }
+  if (projectViewMode === 'showcase' && projectShowcaseEl) {
+    selectShowcaseProject(projectId, { animate: true, playSound: true });
+    projectShowcaseEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const targetCard = document.getElementById(`project-${projectId}`);
+  if (targetCard) {
+    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    targetCard.classList.remove('is-target-highlight');
+    void targetCard.offsetWidth;
+    targetCard.classList.add('is-target-highlight');
+    setTimeout(() => targetCard.classList.remove('is-target-highlight'), 1800);
+  } else {
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 function renderVentures() {
   if (!venturesGridEl) return;
   venturesGridEl.innerHTML = '';
@@ -830,6 +1077,32 @@ function renderVentures() {
 
     card.append(badge, title, desc);
 
+    if (Array.isArray(item.tagKeys) && item.tagKeys.length > 0) {
+      const tagsRow = document.createElement('div');
+      tagsRow.className = 'venture-tags';
+      item.tagKeys.forEach((tagKey) => {
+        const tag = document.createElement('span');
+        tag.className = 'venture-tag';
+        tag.dataset.i18n = tagKey;
+        tag.textContent = t(tagKey);
+        tagsRow.appendChild(tag);
+      });
+      card.appendChild(tagsRow);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'venture-actions';
+
+    if (item.ctaType === 'workshop') {
+      const workshopBtn = document.createElement('button');
+      workshopBtn.type = 'button';
+      workshopBtn.className = 'venture-link venture-action-btn';
+      workshopBtn.dataset.i18n = 'ventures.v1Cta';
+      workshopBtn.textContent = t('ventures.v1Cta');
+      workshopBtn.addEventListener('click', inquireAboutWorkshop);
+      actions.appendChild(workshopBtn);
+    }
+
     if (item.liveUrl) {
       const link = document.createElement('a');
       link.href = item.liveUrl;
@@ -838,7 +1111,24 @@ function renderVentures() {
       link.className = 'venture-link';
       link.dataset.i18n = 'ventures.visitSite';
       link.textContent = t('ventures.visitSite');
-      card.appendChild(link);
+      actions.appendChild(link);
+    }
+
+    if (item.projectId) {
+      const caseLink = document.createElement('a');
+      caseLink.href = `#project-${item.projectId}`;
+      caseLink.className = 'venture-secondary-link';
+      caseLink.dataset.i18n = 'ventures.viewCase';
+      caseLink.textContent = t('ventures.viewCase');
+      caseLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        jumpToProjectCard(item.projectId);
+      });
+      actions.appendChild(caseLink);
+    }
+
+    if (actions.childNodes.length > 0) {
+      card.appendChild(actions);
     }
 
     venturesGridEl.appendChild(card);
@@ -888,18 +1178,354 @@ function inquireAboutProject(projectId) {
   });
 }
 
+function openProjectCaseStudy(projectId, triggerEl = null) {
+  const project = PROJECTS.find((p) => p.id === projectId);
+  if (!project) return;
+  const dict = getDict();
+  const modalLinks = [];
+  if (project.repoUrl) modalLinks.push({ label: dict.projects.githubLink, href: project.repoUrl, tone: 'repo' });
+  if (project.liveUrl) modalLinks.push({ label: dict.projects.liveLink, href: project.liveUrl, tone: 'live' });
+
+  openModal({
+    id: `project-case-${project.id}`,
+    variant: 'case-study',
+    title: t(project.titleKey),
+    imageSrc: project.image || '',
+    imageAlt: formatTemplate(dict.projects.previewAlt, { project: t(project.titleKey) }),
+    closeAria: dict.modal.closeAria,
+    controlsHint: dict.modal.controlsHint,
+    links: modalLinks,
+    caseStudy: {
+      category: t(project.categoryKey),
+      statusLabel: t(project.statusKey),
+      statusTone: project.statusTone,
+      artworkHtml: project.image ? '' : createProjectArtworkSvg(project.visualType),
+      objectiveLabel: dict.modal.objectiveLabel,
+      objectiveText: t(project.descKey),
+      stackLabel: dict.modal.stackLabel,
+      techStack: project.techStack,
+      attributesLabel: dict.modal.attributesLabel,
+      attributes: project.attributeKeys.map((key) => t(key)),
+      accentRgb: project.themeAccentRgb,
+      primaryAction: {
+        label: dict.projects.inquireBtn,
+        onClick: () => inquireAboutProject(project.id),
+      },
+    },
+    trigger: triggerEl,
+  });
+}
+
+function getFilteredProjects() {
+  if (activeProjectFilter === 'all') return PROJECTS;
+  return PROJECTS.filter((project) => project.categories.includes(activeProjectFilter));
+}
+
+function selectShowcaseProject(projectId, { animate = true, playSound = false } = {}) {
+  const visible = getFilteredProjects();
+  if (visible.length === 0) return;
+  const matched = visible.find((p) => p.id === projectId) || visible[0];
+  const changed = matched.id !== activeShowcaseProjectId;
+  activeShowcaseProjectId = matched.id;
+
+  if (playSound && changed) {
+    playTick(PROJECTS.indexOf(matched));
+  }
+
+  renderShowcase({ animate: animate && changed });
+}
+
+function stepShowcase(delta) {
+  const visible = getFilteredProjects();
+  if (visible.length <= 1) return;
+  const currentIdx = Math.max(0, visible.findIndex((p) => p.id === activeShowcaseProjectId));
+  const nextIdx = (currentIdx + delta + visible.length) % visible.length;
+  selectShowcaseProject(visible[nextIdx].id, { animate: true, playSound: true });
+}
+
+function renderShowcase({ animate = false } = {}) {
+  if (!showcaseStageEl || !showcaseStripEl) return;
+  const visible = getFilteredProjects();
+  if (visible.length === 0) return;
+
+  const active = visible.find((p) => p.id === activeShowcaseProjectId) || visible[0];
+  activeShowcaseProjectId = active.id;
+
+  setSectionAmbient(projectsSectionEl, { hex: active.themeAccent, rgb: active.themeAccentRgb });
+
+  // ── Panoramic Hero Stage ───────────────────────────────────────────────────
+  showcaseStageEl.innerHTML = '';
+  showcaseStageEl.style.setProperty('--showcase-accent-rgb', active.themeAccentRgb);
+
+  const stageShell = document.createElement('article');
+  stageShell.className = `showcase-hero-card${animate ? ' is-switching' : ''}`;
+  stageShell.dataset.projectId = active.id;
+
+  const visualPane = document.createElement('div');
+  visualPane.className = 'showcase-visual-pane';
+
+  if (active.image) {
+    const img = document.createElement('img');
+    img.src = active.image;
+    img.alt = formatTemplate(t('projects.previewAlt'), { project: t(active.titleKey) });
+    img.className = 'project-visual-img';
+    visualPane.appendChild(img);
+  } else {
+    visualPane.innerHTML = createProjectArtworkSvg(active.visualType);
+  }
+
+  if (visible.length > 1) {
+    const navOverlay = document.createElement('div');
+    navOverlay.className = 'showcase-arrows';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'showcase-arrow-btn';
+    prevBtn.setAttribute('aria-label', t('projects.showcasePrevAria'));
+    prevBtn.dataset.i18nAria = 'projects.showcasePrevAria';
+    prevBtn.textContent = '‹';
+    prevBtn.addEventListener('click', () => stepShowcase(-1));
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'showcase-arrow-btn';
+    nextBtn.setAttribute('aria-label', t('projects.showcaseNextAria'));
+    nextBtn.dataset.i18nAria = 'projects.showcaseNextAria';
+    nextBtn.textContent = '›';
+    nextBtn.addEventListener('click', () => stepShowcase(1));
+
+    navOverlay.append(prevBtn, nextBtn);
+    visualPane.appendChild(navOverlay);
+  }
+
+  const infoPane = document.createElement('div');
+  infoPane.className = 'showcase-info-pane';
+
+  const topRow = document.createElement('div');
+  topRow.className = 'card-top';
+
+  const headingGroup = document.createElement('div');
+  headingGroup.className = 'project-heading-group';
+
+  const eyebrow = document.createElement('span');
+  eyebrow.className = 'project-category-eyebrow';
+  eyebrow.dataset.i18n = active.categoryKey;
+  eyebrow.textContent = t(active.categoryKey);
+
+  const heading = document.createElement('h3');
+  heading.className = 'showcase-title';
+  heading.dataset.i18n = active.titleKey;
+  heading.textContent = t(active.titleKey);
+
+  headingGroup.append(eyebrow, heading);
+
+  const status = document.createElement('span');
+  status.className = `project-status ${active.statusTone}`;
+  status.dataset.i18n = active.statusKey;
+  status.textContent = t(active.statusKey);
+
+  topRow.append(headingGroup, status);
+
+  const desc = document.createElement('p');
+  desc.className = 'showcase-desc';
+  desc.dataset.i18n = active.descKey;
+  desc.textContent = t(active.descKey);
+
+  const badgesWrap = document.createElement('div');
+  badgesWrap.className = 'project-badge-groups';
+
+  const techRow = document.createElement('div');
+  techRow.className = 'badges badges-tech';
+  active.techStack.forEach((tech) => {
+    const span = document.createElement('span');
+    span.className = 'badge-tech';
+    span.textContent = tech;
+    techRow.appendChild(span);
+  });
+
+  const attrRow = document.createElement('div');
+  attrRow.className = 'badges badges-attr';
+  active.attributeKeys.forEach((attrKey) => {
+    const span = document.createElement('span');
+    span.className = 'badge-attr';
+    span.dataset.i18n = attrKey;
+    span.textContent = t(attrKey);
+    attrRow.appendChild(span);
+  });
+
+  badgesWrap.append(techRow, attrRow);
+
+  const actions = document.createElement('div');
+  actions.className = 'showcase-actions';
+
+  const caseBtn = document.createElement('button');
+  caseBtn.type = 'button';
+  caseBtn.className = 'showcase-case-btn';
+  caseBtn.dataset.i18n = 'projects.viewCaseBtn';
+  caseBtn.textContent = t('projects.viewCaseBtn');
+  caseBtn.addEventListener('click', () => openProjectCaseStudy(active.id, caseBtn));
+  actions.appendChild(caseBtn);
+
+  if (active.repoUrl) {
+    const repoA = document.createElement('a');
+    repoA.href = active.repoUrl;
+    repoA.target = '_blank';
+    repoA.rel = 'noreferrer';
+    repoA.className = 'project-ext-link';
+    repoA.dataset.i18n = 'projects.githubLink';
+    repoA.textContent = t('projects.githubLink');
+    actions.appendChild(repoA);
+  }
+
+  if (active.liveUrl) {
+    const liveA = document.createElement('a');
+    liveA.href = active.liveUrl;
+    liveA.target = '_blank';
+    liveA.rel = 'noreferrer';
+    liveA.className = 'project-ext-link project-ext-live';
+    liveA.dataset.i18n = 'projects.liveLink';
+    liveA.textContent = t('projects.liveLink');
+    actions.appendChild(liveA);
+  }
+
+  const inquireBtn = document.createElement('button');
+  inquireBtn.type = 'button';
+  inquireBtn.className = 'project-inquire-btn';
+  inquireBtn.dataset.i18n = 'projects.inquireBtn';
+  inquireBtn.textContent = t('projects.inquireBtn');
+  inquireBtn.addEventListener('click', () => inquireAboutProject(active.id));
+  actions.appendChild(inquireBtn);
+
+  infoPane.append(topRow, desc, badgesWrap, actions);
+  stageShell.append(visualPane, infoPane);
+  showcaseStageEl.appendChild(stageShell);
+
+  bindTiltListeners([stageShell], 2.4);
+
+  // ── Horizontal PS5 Thumbnail Selector Strip ────────────────────────────────
+  showcaseStripEl.innerHTML = '';
+  visible.forEach((project, idx) => {
+    const isSelected = project.id === active.id;
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = `showcase-tile${isSelected ? ' is-selected' : ''}`;
+    tile.dataset.projectId = project.id;
+    tile.setAttribute('role', 'option');
+    tile.setAttribute('aria-selected', String(isSelected));
+    tile.style.setProperty('--tile-accent-rgb', project.themeAccentRgb);
+
+    const thumb = document.createElement('span');
+    thumb.className = 'showcase-tile-thumb';
+    if (project.image) {
+      const img = document.createElement('img');
+      img.src = project.image;
+      img.alt = '';
+      img.loading = 'lazy';
+      thumb.appendChild(img);
+    } else {
+      thumb.innerHTML = createProjectArtworkSvg(project.visualType);
+    }
+
+    const meta = document.createElement('span');
+    meta.className = 'showcase-tile-meta';
+
+    const num = document.createElement('span');
+    num.className = 'showcase-tile-cat';
+    num.dataset.i18n = project.categoryKey;
+    num.textContent = t(project.categoryKey);
+
+    const title = document.createElement('span');
+    title.className = 'showcase-tile-title';
+    title.dataset.i18n = project.titleKey;
+    title.textContent = t(project.titleKey);
+
+    meta.append(num, title);
+    tile.append(thumb, meta);
+
+    tile.addEventListener('click', () => {
+      selectShowcaseProject(project.id, { animate: true, playSound: true });
+    });
+    tile.addEventListener('mouseenter', () => {
+      if (!isSelected) {
+        setSectionAmbient(projectsSectionEl, { hex: project.themeAccent, rgb: project.themeAccentRgb });
+      }
+    });
+    tile.addEventListener('focus', () => {
+      if (project.id !== activeShowcaseProjectId) {
+        selectShowcaseProject(project.id, { animate: true, playSound: true });
+      }
+    });
+    tile.dataset.tileIndex = String(idx);
+    showcaseStripEl.appendChild(tile);
+  });
+}
+
+function setProjectViewMode(mode, { playSound = false } = {}) {
+  projectViewMode = mode === 'grid' ? 'grid' : 'showcase';
+  if (playSound) {
+    playTick(projectViewMode === 'showcase' ? 2 : 4);
+  }
+
+  projectsSectionEl?.classList.toggle('is-mode-showcase', projectViewMode === 'showcase');
+  projectsSectionEl?.classList.toggle('is-mode-grid', projectViewMode === 'grid');
+
+  viewModeButtons.forEach((btn) => {
+    const active = btn.dataset.viewMode === projectViewMode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  if (projectViewMode === 'showcase') {
+    renderShowcase({ animate: false });
+  }
+
+  syncSegmentedIndicator(projectViewSwitcherEl);
+}
+
+viewModeButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setProjectViewMode(btn.dataset.viewMode || 'showcase', { playSound: true });
+  });
+});
+
+if (projectShowcaseEl) {
+  projectShowcaseEl.addEventListener('keydown', (event) => {
+    if (shouldIgnoreShortcut(event)) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      stepShowcase(1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      stepShowcase(-1);
+    } else if (event.key === 'Enter' && event.target === projectShowcaseEl) {
+      event.preventDefault();
+      openProjectCaseStudy(activeShowcaseProjectId, projectShowcaseEl);
+    }
+  });
+}
+
 function renderProjects() {
   if (!projectsGridEl) return;
   projectsGridEl.innerHTML = '';
 
-  PROJECTS.forEach((project) => {
+  PROJECTS.forEach((project, idx) => {
     const projectTitle = t(project.titleKey);
     const card = document.createElement('article');
+    card.id = `project-${project.id}`;
     card.className = 'project-card';
     card.dataset.projectId = project.id;
     card.dataset.categories = project.categories.join(' ');
+    card.style.setProperty('--card-accent-rgb', project.themeAccentRgb);
 
-    // 16:10 visual header (real clickable image lightbox OR unique abstract SVG)
+    card.addEventListener('pointerenter', () => {
+      setSectionAmbient(projectsSectionEl, { hex: project.themeAccent, rgb: project.themeAccentRgb });
+      playTick(idx);
+    });
+    card.addEventListener('focusin', () => {
+      setSectionAmbient(projectsSectionEl, { hex: project.themeAccent, rgb: project.themeAccentRgb });
+    });
+
+    // 16:9 visual header (real clickable image lightbox OR unique abstract SVG)
     const visualWrap = document.createElement('div');
     visualWrap.className = 'project-visual';
 
@@ -916,24 +1542,7 @@ function renderProjects() {
       img.className = 'project-visual-img';
 
       imgBtn.appendChild(img);
-      imgBtn.addEventListener('click', () => {
-        const dict = getDict();
-        const modalLinks = [];
-        if (project.repoUrl) modalLinks.push({ label: dict.projects.githubLink, href: project.repoUrl });
-        if (project.liveUrl) modalLinks.push({ label: dict.projects.liveLink, href: project.liveUrl });
-        openModal({
-          id: `project-lightbox-${project.id}`,
-          title: t(project.titleKey),
-          subtitle: t(project.statusKey),
-          meta: project.techStack.join(' · '),
-          imageSrc: project.image,
-          imageAlt: img.alt,
-          closeAria: dict.modal.closeAria,
-          zoomHint: dict.modal.zoomHint,
-          links: modalLinks,
-          trigger: imgBtn,
-        });
-      });
+      imgBtn.addEventListener('click', () => openProjectCaseStudy(project.id, imgBtn));
       visualWrap.appendChild(imgBtn);
     } else {
       visualWrap.innerHTML = createProjectArtworkSvg(project.visualType);
@@ -945,16 +1554,28 @@ function renderProjects() {
     const cardTop = document.createElement('div');
     cardTop.className = 'card-top';
 
+    const headingGroup = document.createElement('div');
+    headingGroup.className = 'project-heading-group';
+
+    if (project.categoryKey) {
+      const eyebrow = document.createElement('span');
+      eyebrow.className = 'project-category-eyebrow';
+      eyebrow.dataset.i18n = project.categoryKey;
+      eyebrow.textContent = t(project.categoryKey);
+      headingGroup.appendChild(eyebrow);
+    }
+
     const heading = document.createElement('h3');
     heading.dataset.i18n = project.titleKey;
     heading.textContent = projectTitle;
+    headingGroup.appendChild(heading);
 
     const status = document.createElement('span');
     status.className = `project-status ${project.statusTone}`;
     status.dataset.i18n = project.statusKey;
     status.textContent = t(project.statusKey);
 
-    cardTop.append(heading, status);
+    cardTop.append(headingGroup, status);
 
     const desc = document.createElement('p');
     desc.className = 'project-desc';
@@ -986,12 +1607,20 @@ function renderProjects() {
 
     badgesWrap.append(techRow, attrRow);
 
-    // Actions footer: real links only + contextual "Consultar similar →"
+    // Actions footer: case study + real links only + contextual "Consultar similar →"
     const footer = document.createElement('div');
     footer.className = 'project-actions';
 
     const linksWrap = document.createElement('div');
     linksWrap.className = 'project-links';
+
+    const caseBtn = document.createElement('button');
+    caseBtn.type = 'button';
+    caseBtn.className = 'project-case-btn';
+    caseBtn.dataset.i18n = 'projects.viewCaseBtn';
+    caseBtn.textContent = t('projects.viewCaseBtn');
+    caseBtn.addEventListener('click', () => openProjectCaseStudy(project.id, caseBtn));
+    linksWrap.appendChild(caseBtn);
 
     if (project.repoUrl) {
       const repoA = document.createElement('a');
@@ -1028,7 +1657,7 @@ function renderProjects() {
     projectsGridEl.appendChild(card);
   });
 
-  bindSpotlightListeners(projectsGridEl.querySelectorAll('.project-card'));
+  bindTiltListeners(projectsGridEl.querySelectorAll('.project-card'), 3.5);
   applyProjectFilter(activeProjectFilter);
 }
 
@@ -1052,11 +1681,13 @@ function applyProjectFilter(category) {
     card.classList.toggle('is-filtered-out', !categories.includes(activeProjectFilter));
   });
 
+  renderShowcase({ animate: false });
   syncSegmentedIndicator(projectFiltersEl);
 }
 
 filterTabs.forEach((tab) => {
   tab.addEventListener('click', () => {
+    playTick(0);
     applyProjectFilter(tab.dataset.filter || 'all');
   });
 });
@@ -1079,6 +1710,7 @@ async function handleCopyHeroEmail(event) {
     }, 2400);
   }
 
+  playChime();
   showToast({
     title: dict.toast.emailCopiedTitle,
     subtitle: dict.toast.emailCopiedSubtitle,
@@ -1101,6 +1733,7 @@ async function handleCopyDirectEmail() {
     }, 2400);
   }
 
+  playChime();
   showToast({
     title: dict.toast.emailCopiedTitle,
     subtitle: dict.toast.emailCopiedSubtitle,
@@ -1113,7 +1746,10 @@ if (copyDirectEmailBtn) {
   copyDirectEmailBtn.addEventListener('click', handleCopyDirectEmail);
 }
 
-// ── Contact Info Sync ────────────────────────────────────────────────────────
+// ── Contact Info & Projects Repo Sync ────────────────────────────────────────
+if (projectsGithubLink) {
+  projectsGithubLink.href = CONTACT_CONFIG.githubRepos;
+}
 if (contactTimezoneEl) {
   contactTimezoneEl.textContent = CONTACT_CONFIG.timezone;
 }
@@ -1122,7 +1758,7 @@ if (directEmailLink) {
   directEmailLink.textContent = CONTACT_CONFIG.email;
 }
 
-// ── Avatar Lightbox Modal ────────────────────────────────────────────────────
+// ── Avatar & About Story Modals ──────────────────────────────────────────────
 if (avatarBtn) {
   avatarBtn.addEventListener('click', () => {
     const dict = getDict();
@@ -1135,6 +1771,7 @@ if (avatarBtn) {
       imageAlt: SITE_CONFIG.name,
       closeAria: dict.modal.closeAria,
       zoomHint: dict.modal.zoomHint,
+      controlsHint: dict.modal.controlsHint,
       links: [
         { label: 'GitHub ↗', href: CONTACT_CONFIG.github },
         { label: 'LinkedIn ↗', href: CONTACT_CONFIG.linkedin },
@@ -1142,6 +1779,29 @@ if (avatarBtn) {
       trigger: avatarBtn,
     });
   });
+}
+
+function openAboutStoryModal(triggerEl = moreAboutBtn) {
+  const dict = getDict();
+  openModal({
+    id: 'about-story-modal',
+    variant: 'story',
+    title: dict.hero.aboutModalTitle,
+    subtitle: dict.modal.role,
+    paragraphs: [dict.hero.letterP1, dict.hero.letterP2],
+    meta: dict.modal.location,
+    closeAria: dict.modal.closeAria,
+    controlsHint: dict.modal.controlsHint,
+    links: [
+      { label: 'GitHub ↗', href: CONTACT_CONFIG.github },
+      { label: 'LinkedIn ↗', href: CONTACT_CONFIG.linkedin },
+    ],
+    trigger: triggerEl,
+  });
+}
+
+if (moreAboutBtn) {
+  moreAboutBtn.addEventListener('click', () => openAboutStoryModal(moreAboutBtn));
 }
 
 // ── 3D Keyboard Initialization ───────────────────────────────────────────────
@@ -1159,6 +1819,9 @@ const keyboard3d = initKeyboard3D({
   soundLabel: document.getElementById('sound-label'),
   getDict,
   onHighlightSpecialty: highlightSpecialtyCard,
+  onAccentChange: (accent) => {
+    setSectionAmbient(skillsSectionEl, accent);
+  },
   onAudioToggle: (muted) => {
     const dict = getDict();
     showToast({
@@ -1216,6 +1879,7 @@ function applyLanguageContent(lang) {
   }
 
   keyboard3d.syncLanguage();
+  updateNavSoundUi();
   requestAnimationFrame(syncAllSegmentedControls);
 }
 
@@ -1287,7 +1951,21 @@ function syncActiveNavLink() {
       link.removeAttribute('aria-current');
     }
   });
+
+  railLinks.forEach((link) => {
+    const isActive = link.dataset.railSection === activeId;
+    link.classList.toggle('is-active', isActive);
+    if (isActive) {
+      link.setAttribute('aria-current', 'location');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
 }
+
+railLinks.forEach((link) => {
+  link.addEventListener('click', () => playTick(2));
+});
 
 const scrollSpyObserver = new IntersectionObserver(
   (entries) => {
@@ -1315,6 +1993,9 @@ initCommandPalette({
   getProjects: () => PROJECTS.map((p) => ({ id: p.id, title: t(p.titleKey) })),
   onNavigate: (sectionId) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+  onOpenAboutStory: () => {
+    openAboutStoryModal(cmdPaletteBtn);
   },
   onSwitchLanguage: (lang) => {
     applyLanguage(lang, true);
@@ -1437,6 +2118,7 @@ contactForm.addEventListener('submit', async (event) => {
       submitBtn.textContent = dict.contact.sentBtn;
       formStatus.textContent = formatTemplate(dict.contact.statusSent, { name: senderName });
       contactForm.reset();
+      playChime();
       showToast({
         title: dict.contact.toastSentTitle,
         subtitle: dict.contact.toastSentSubtitle,
@@ -1463,6 +2145,7 @@ contactForm.addEventListener('submit', async (event) => {
     window.location.href = mailtoUrl;
     submitBtn.textContent = dict.contact.sentBtn;
     formStatus.textContent = formatTemplate(dict.contact.statusMailto, { name: senderName });
+    playChime();
     showToast({
       title: dict.contact.toastMailtoTitle,
       subtitle: dict.contact.toastMailtoSubtitle,
@@ -1511,6 +2194,143 @@ function bindSpotlightListeners(elements) {
   });
 }
 
+function bindTiltListeners(elements, maxDeg = 3.5) {
+  elements.forEach((el) => {
+    el.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!canUseSpotlight()) return;
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = event.clientX - rect.left;
+        const py = event.clientY - rect.top;
+        const nx = px / rect.width - 0.5;
+        const ny = py / rect.height - 0.5;
+        const rotX = (-ny * maxDeg * 2).toFixed(2);
+        const rotY = (nx * maxDeg * 2).toFixed(2);
+        const sheenPos = `${Math.round((px / rect.width) * 100)}%`;
+
+        el.style.setProperty('--mouse-x', `${px}px`);
+        el.style.setProperty('--mouse-y', `${py}px`);
+        el.style.setProperty('--glare-x', `${px}px`);
+        el.style.setProperty('--glare-y', `${py}px`);
+        el.style.setProperty('--tilt-x', `${rotX}deg`);
+        el.style.setProperty('--tilt-y', `${rotY}deg`);
+        el.style.setProperty('--sheen-pos', sheenPos);
+      },
+      { passive: true }
+    );
+    el.addEventListener('pointerleave', () => {
+      el.style.removeProperty('--mouse-x');
+      el.style.removeProperty('--mouse-y');
+      el.style.removeProperty('--glare-x');
+      el.style.removeProperty('--glare-y');
+      el.style.removeProperty('--tilt-x');
+      el.style.removeProperty('--tilt-y');
+      el.style.removeProperty('--sheen-pos');
+    });
+  });
+}
+
+// ── Projects Visibility Tracker (for optional Gamepad routing) ───────────────
+if (projectsSectionEl) {
+  const projectsVisObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.target === projectsSectionEl) {
+          isProjectsInteractive = entry.isIntersecting && entry.intersectionRatio >= 0.28;
+        }
+      }
+    },
+    { threshold: [0.01, 0.28] }
+  );
+  projectsVisObserver.observe(projectsSectionEl);
+}
+
+// ── Optional Gamepad API (PlayStation / Xbox — zero idle CPU) ────────────────
+initGamepad({
+  onDirection: (dx, dy) => {
+    if (isPaletteOpen()) {
+      if (dy !== 0) movePaletteSelection(dy);
+      return;
+    }
+    if (isModalOpen()) return;
+    if (isProjectsInteractive && projectViewMode === 'showcase' && dx !== 0) {
+      stepShowcase(dx);
+      return;
+    }
+    if (keyboard3d.isInteractive()) {
+      keyboard3d.navigateByDelta(dy, dx);
+      return;
+    }
+    if (dy !== 0) {
+      window.scrollBy({ top: dy * 280, behavior: reducedMotionQuery.matches ? 'auto' : 'smooth' });
+    }
+  },
+  onConfirm: () => {
+    if (isPaletteOpen()) {
+      confirmPaletteSelection();
+      return;
+    }
+    if (isModalOpen()) {
+      triggerModalPrimaryAction();
+      return;
+    }
+    if (isProjectsInteractive && projectViewMode === 'showcase') {
+      openProjectCaseStudy(activeShowcaseProjectId, projectShowcaseEl);
+      return;
+    }
+    if (keyboard3d.isInteractive()) {
+      keyboard3d.pressCurrentKey();
+    }
+  },
+  onCancel: () => {
+    if (isPaletteOpen()) {
+      closePalette();
+      return;
+    }
+    if (isModalOpen()) {
+      closeModal();
+    }
+  },
+  onSecondary: () => {
+    const nextLang = currentLang === 'es' ? 'en' : 'es';
+    applyLanguage(nextLang, true);
+    setTimeout(() => {
+      const dict = getDict();
+      showToast({
+        title: dict.toast.langChangedTitle,
+        subtitle: dict.toast.langChangedSubtitle,
+        type: 'info',
+        duration: 2200,
+      });
+    }, 160);
+  },
+  onTertiary: () => {
+    handleGlobalAudioToggle();
+  },
+  onConnect: () => {
+    const dict = getDict();
+    playChime();
+    showToast({
+      title: dict.toast.gamepadConnectedTitle,
+      subtitle: dict.toast.gamepadConnectedSubtitle,
+      type: 'info',
+      duration: 3800,
+    });
+  },
+  onDisconnect: () => {
+    const dict = getDict();
+    playTick(0);
+    showToast({
+      title: dict.toast.gamepadDisconnectedTitle,
+      subtitle: dict.toast.gamepadDisconnectedSubtitle,
+      type: 'info',
+      duration: 2600,
+    });
+  },
+});
+
 // ── Scroll Reveal Observer ───────────────────────────────────────────────────
 const revealObserver = new IntersectionObserver(
   (entries) => {
@@ -1536,10 +2356,13 @@ renderCertifications();
 renderContactTopics();
 renderVentures();
 renderProjects();
+setProjectViewMode(projectViewMode, { playSound: false });
 applyLanguage(currentLang, false);
+updateNavSoundUi();
 syncActiveNavLink();
 
-bindSpotlightListeners(document.querySelectorAll('.metric-card, .venture-card, .commercial-banner, .cert-card'));
+bindSpotlightListeners(document.querySelectorAll('.metric-card, .venture-card'));
+bindTiltListeners(document.querySelectorAll('.cert-card'), 2.0);
 
 window.addEventListener('resize', syncAllSegmentedControls, { passive: true });
 if (document.fonts && typeof document.fonts.ready?.then === 'function') {

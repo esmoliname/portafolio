@@ -58,6 +58,21 @@
           <span>GitHub</span>
         </a>
 
+        <button type="button" id="nav-sound-btn" class="nav-sound-btn" aria-pressed="false"
+          aria-label="Silenciar efectos de sonido" title="Sonido activo">
+          <svg id="nav-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <svg id="nav-sound-off" class="is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+
         <button type="button" id="cmd-palette-btn" class="cmd-trigger" aria-label="Abrir paleta de comandos rápida"
           data-i18n-aria="nav.cmdAria">
           <kbd>⌘K</kbd>
@@ -73,13 +88,40 @@
     </div>
   </header>
 
+  <nav id="section-rail" class="section-rail" aria-label="Navegación lateral por secciones" data-i18n-aria="nav.railAria">
+    <a href="#about" class="rail-item is-active" data-rail-section="about" aria-current="location">
+      <span class="rail-label" data-i18n="nav.about">Sobre mí</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#skills" class="rail-item" data-rail-section="skills">
+      <span class="rail-label" data-i18n="nav.skills">Habilidades</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#experience" class="rail-item" data-rail-section="experience">
+      <span class="rail-label" data-i18n="nav.experience">Trayectoria</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#ventures" class="rail-item" data-rail-section="ventures">
+      <span class="rail-label" data-i18n="nav.ventures">Impacto</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#projects" class="rail-item" data-rail-section="projects">
+      <span class="rail-label" data-i18n="nav.projects">Proyectos</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#contact" class="rail-item" data-rail-section="contact">
+      <span class="rail-label" data-i18n="nav.contact">Contacto</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+  </nav>
+
   <main>
     <section id="about" class="section about-section">
       <div class="identity-header reveal">
         <div class="avatar-row">
           <button type="button" id="avatar-btn" class="avatar-btn" aria-label="Ampliar fotografía de Esteban Molina Meza"
             data-i18n-aria="hero.avatarAria">
-            <img src="./avatar-esteban.jpg" alt="Esteban Molina Meza" class="avatar-img" width="80" height="80" />
+            <img src="./avatar-esteban.jpg" alt="Esteban Molina Meza" class="avatar-img" width="68" height="68" />
           </button>
           <span class="status-badge">
             <span class="status-dot" aria-hidden="true"></span>
@@ -97,6 +139,9 @@
         <div class="hero-ctas">
           <a href="#projects" class="cta-btn cta-btn-primary" data-i18n="hero.ctaProjects">Ver proyectos</a>
           <a href="#contact" class="cta-btn cta-btn-secondary" data-i18n="hero.ctaContact">Contactar</a>
+          <button type="button" id="more-about-btn" class="cta-btn cta-btn-ghost" data-i18n="hero.ctaMoreAbout">
+            Más sobre mí
+          </button>
         </div>
 
         <div id="hero-metrics" class="hero-metrics" aria-label="Indicadores clave"></div>
@@ -107,22 +152,8 @@
         <div id="services-grid" class="services-grid"></div>
       </div>
 
-      <article class="letter-card reveal">
-        <p data-i18n="hero.letterP1">
-          ¡Hola! Soy Esteban, estudiante de ingeniería y desarrollador enfocado en construir software confiable con
-          impacto tangible. Desde muy joven me apasiona resolver problemas complejos de forma creativa y aplicar el
-          código para mejorar procesos reales.
-        </p>
-        <p data-i18n="hero.letterP2">
-          Trabajo en la intersección entre desarrollo Full-Stack, Inteligencia Artificial aplicada y seguridad web. Mi
-          enfoque combina arquitectura limpia, automatización responsable y entregas iterativas que generen valor
-          medible.
-        </p>
-      </article>
-
-      <div class="connect-block reveal">
-        <span class="connect-label" data-i18n="hero.connectLabel">Conecta conmigo</span>
-        <div id="hero-connect-row" class="connect-row"></div>
+      <div class="connect-block hero-dock-block reveal">
+        <div id="hero-connect-row" class="connect-row hero-social-dock"></div>
       </div>
     </section>
 
@@ -131,7 +162,7 @@
         <span class="section-eyebrow" data-i18n="skills.eyebrow">STACK INTERACTIVO 3D</span>
         <h2 class="section-heading" data-i18n="skills.title">Habilidades Técnicas</h2>
         <p class="skills-hint skills-hint-desktop" data-i18n="skills.desktopHint">
-          Explora con el cursor, haz clic o usa tu teclado físico (1-5, Q-T, A-G, Z-B)
+          Explora con el cursor, haz clic, usa las flechas o tu teclado físico (1-5, Q-T, A-G, Z-B)
         </p>
         <p class="skills-hint skills-hint-touch" data-i18n="skills.touchHint">
           Toca cualquier tecla 3D para explorar el stack técnico
@@ -162,7 +193,7 @@
         </div>
       </header>
 
-      <div id="keyboard-stage" class="keyboard-stage" role="img"
+      <div id="keyboard-stage" class="keyboard-stage" role="img" tabindex="0"
         aria-label="Teclado mecánico 3D interactivo de habilidades técnicas" data-i18n-aria="skills.stageAria">
         <canvas id="webgl"></canvas>
       </div>
@@ -179,26 +210,49 @@
         </p>
       </header>
 
+      <ul class="timeline-legend reveal" aria-label="Leyenda de la línea de tiempo"
+        data-i18n-aria="experience.legend.ariaLabel">
+        <li class="timeline-legend-item">
+          <span class="timeline-legend-dot dot-violet" aria-hidden="true"></span>
+          <span data-i18n="experience.legend.currentRole">Rol actual</span>
+        </li>
+        <li class="timeline-legend-item">
+          <span class="timeline-legend-dot dot-emerald" aria-hidden="true"></span>
+          <span data-i18n="experience.legend.independent">Independiente</span>
+        </li>
+        <li class="timeline-legend-item">
+          <span class="timeline-legend-dot dot-indigo" aria-hidden="true"></span>
+          <span data-i18n="experience.legend.university">Universidad</span>
+        </li>
+        <li class="timeline-legend-item">
+          <span class="timeline-legend-dot dot-sky" aria-hidden="true"></span>
+          <span data-i18n="experience.legend.technical">Formación técnica</span>
+        </li>
+      </ul>
+
       <div class="trajectory-columns reveal">
         <div class="trajectory-col">
           <h3 class="subsection-label" data-i18n="experience.experienceColumn">Experiencia</h3>
           <ol id="experience-timeline" class="timeline"></ol>
-        </div>
-
-        <div class="trajectory-col">
-          <h3 class="subsection-label" data-i18n="experience.educationColumn">Educación</h3>
-          <ol id="education-timeline" class="timeline"></ol>
 
           <aside id="languages-card" class="languages-card" aria-labelledby="languages-heading">
             <h4 id="languages-heading" class="languages-title" data-i18n="experience.languagesTitle">Idiomas</h4>
             <div id="languages-list" class="languages-list"></div>
           </aside>
         </div>
+
+        <div class="trajectory-col">
+          <h3 class="subsection-label" data-i18n="experience.educationColumn">Educación</h3>
+          <ol id="education-timeline" class="timeline"></ol>
+        </div>
       </div>
 
       <div class="certs-block reveal">
         <div class="certs-header">
-          <h3 class="subsection-label" data-i18n="experience.certsTitle">Certificaciones y formación técnica</h3>
+          <div class="certs-header-meta">
+            <h3 class="subsection-label" data-i18n="experience.certsTitle">Certificaciones y formación técnica</h3>
+            <p class="certs-summary" data-i18n="experience.certsSummary">6 credenciales verificables en LinkedIn</p>
+          </div>
           <a id="certs-linkedin-link" class="certs-linkedin-link"
             href="https://www.linkedin.com/in/esteban-molina-meza-63b6072b6/" target="_blank" rel="noreferrer"
             data-i18n="experience.certsLinkedinCta">
@@ -236,46 +290,57 @@
         </p>
       </header>
 
-      <div id="project-filters" class="project-filters segmented-control reveal" role="tablist"
-        aria-label="Filtros de proyectos" data-i18n-aria="projects.filtersAria">
-        <span class="segmented-indicator" aria-hidden="true"></span>
-        <button type="button" class="filter-tab segmented-option is-active" data-filter="all" role="tab"
-          aria-selected="true" data-i18n="projects.filters.all">
-          Todos
-        </button>
-        <button type="button" class="filter-tab segmented-option" data-filter="ai" role="tab" aria-selected="false"
-          data-i18n="projects.filters.ai">
-          IA y Agentes
-        </button>
-        <button type="button" class="filter-tab segmented-option" data-filter="fullstack" role="tab"
-          aria-selected="false" data-i18n="projects.filters.fullstack">
-          Full-Stack y 3D
-        </button>
-        <button type="button" class="filter-tab segmented-option" data-filter="security" role="tab"
-          aria-selected="false" data-i18n="projects.filters.security">
-          Seguridad
-        </button>
+      <div class="projects-toolbar reveal">
+        <div id="project-filters" class="project-filters segmented-control" role="tablist"
+          aria-label="Filtros de proyectos" data-i18n-aria="projects.filtersAria">
+          <span class="segmented-indicator" aria-hidden="true"></span>
+          <button type="button" class="filter-tab segmented-option is-active" data-filter="all" role="tab"
+            aria-selected="true" data-i18n="projects.filters.all">
+            Todos
+          </button>
+          <button type="button" class="filter-tab segmented-option" data-filter="ai" role="tab" aria-selected="false"
+            data-i18n="projects.filters.ai">
+            IA y Agentes
+          </button>
+          <button type="button" class="filter-tab segmented-option" data-filter="fullstack" role="tab"
+            aria-selected="false" data-i18n="projects.filters.fullstack">
+            Full-Stack y 3D
+          </button>
+          <button type="button" class="filter-tab segmented-option" data-filter="security" role="tab"
+            aria-selected="false" data-i18n="projects.filters.security">
+            Seguridad
+          </button>
+        </div>
+
+        <div id="project-view-switcher" class="project-view-switcher segmented-control" role="group"
+          aria-label="Cambiar vista de proyectos" data-i18n-aria="projects.viewSwitcherAria">
+          <span class="segmented-indicator" aria-hidden="true"></span>
+          <button type="button" class="view-mode-btn segmented-option is-active" data-view-mode="showcase"
+            aria-pressed="true" data-i18n="projects.viewShowcase">
+            Vitrina
+          </button>
+          <button type="button" class="view-mode-btn segmented-option" data-view-mode="grid" aria-pressed="false"
+            data-i18n="projects.viewGrid">
+            Cuadrícula
+          </button>
+        </div>
+      </div>
+
+      <div id="project-showcase" class="project-showcase reveal" role="region" tabindex="0"
+        aria-label="Vitrina destacada de proyectos" data-i18n-aria="projects.showcaseAria">
+        <div id="showcase-stage" class="showcase-stage"></div>
+        <div id="showcase-strip" class="showcase-strip" role="listbox"
+          aria-label="Selector de proyectos en vitrina" data-i18n-aria="projects.showcaseStripAria"></div>
       </div>
 
       <div id="projects-grid" class="projects-grid reveal"></div>
 
-      <aside class="commercial-banner reveal" aria-labelledby="commercial-heading">
-        <div class="commercial-copy">
-          <span class="section-eyebrow" data-i18n="commercial.eyebrow">COLABOREMOS</span>
-          <h3 id="commercial-heading" data-i18n="commercial.title">¿Tienes un proyecto o sistema en mente?</h3>
-          <p data-i18n="commercial.subtitle">
-            Desde aplicaciones web Full-Stack hasta agentes de IA, automatizaciones o auditorías de seguridad listas
-            para producción.
-          </p>
-        </div>
-        <div class="commercial-ctas">
-          <a href="#contact" class="cta-btn cta-btn-primary" data-i18n="commercial.primaryCta">Hablemos</a>
-          <a href="https://github.com/esmoliname?tab=repositories" target="_blank" rel="noreferrer"
-            class="cta-btn cta-btn-secondary" data-i18n="commercial.secondaryCta">
-            Explorar repositorios en GitHub ↗
-          </a>
-        </div>
-      </aside>
+      <div class="projects-closing reveal">
+        <a id="projects-github-link" href="https://github.com/esmoliname?tab=repositories" target="_blank"
+          rel="noreferrer" class="projects-github-link" data-i18n="projects.exploreGithub">
+          Explorar repositorios en GitHub ↗
+        </a>
+      </div>
     </section>
 
     <section id="contact" class="section contact-section">
@@ -317,7 +382,7 @@
               </span>
               <div>
                 <span class="meta-label" data-i18n="contact.responseLabel">Tiempo de respuesta</span>
-                <p class="meta-value" data-i18n="contact.responseValue">Respuesta habitual en menos de 24 horas</p>
+                <p class="meta-value" data-i18n="contact.responseValue">Respuesta habitual &lt; 24 h</p>
               </div>
             </div>
 
@@ -385,10 +450,18 @@
       </div>
 
       <footer class="site-footer reveal">
-        <div id="footer-socials" class="footer-socials"></div>
-        <p data-i18n="footer.copyright">
-          © 2026 Esteban Molina Meza · CST · UTC-6 · Estudiante de Ingeniería en TI · Especialista en IA
-        </p>
+        <div class="footer-inner">
+          <div class="footer-brand-copy">
+            <span class="footer-monogram" aria-hidden="true">EM</span>
+            <p data-i18n="footer.copyright">
+              © 2026 Esteban Molina Meza · CST · UTC-6 · Estudiante de Ingeniería en TI · Especialista en IA
+            </p>
+          </div>
+          <div class="footer-actions">
+            <div id="footer-socials" class="footer-socials"></div>
+            <a href="#about" class="footer-top-link" data-i18n="footer.backToTop">Volver arriba ↑</a>
+          </div>
+        </div>
       </footer>
     </section>
   </main>
