@@ -9,8 +9,12 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { KEYBOARD_SKILLS } from './data/portfolio.js';
-
-let audioCtx = null;
+import {
+  playMechanicalClick as playGlobalMechanicalClick,
+  isSoundMuted,
+  toggleSoundMute,
+  onSoundStateChange,
+} from './ui/sound.js';
 
 const SKILL_GLOW_MAP = {
   JS: '#f59e0b',
@@ -72,73 +76,12 @@ export function shouldIgnoreShortcut(event) {
 }
 
 /**
- * Synthetic mechanical switch click using a singleton AudioContext.
- * Calls resume() inside try/catch; AudioContext is closed only on pagehide.
+ * Synthetic mechanical switch click delegated to the centralized global Web Audio singleton.
  * @param {number} pitchOffset
- * @param {boolean} isMuted
+ * @param {boolean} [isMuted]
  */
 export function playMechanicalClick(pitchOffset = 0, isMuted = false) {
-  if (isMuted || typeof window === 'undefined') return;
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-
-  try {
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === 'suspended') {
-      try {
-        const res = audioCtx.resume();
-        if (res && typeof res.catch === 'function') res.catch(() => {});
-      } catch {
-        return;
-      }
-    }
-
-    const now = audioCtx.currentTime;
-
-    const osc = audioCtx.createOscillator();
-    const oscGain = audioCtx.createGain();
-    osc.type = 'triangle';
-    const baseFreq = 185 + (pitchOffset % 5) * 14;
-    osc.frequency.setValueAtTime(baseFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(68, now + 0.042);
-
-    oscGain.gain.setValueAtTime(0.09, now);
-    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
-
-    osc.connect(oscGain);
-    oscGain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.05);
-
-    const bufferSize = Math.floor(audioCtx.sampleRate * 0.018);
-    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
-    }
-
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = noiseBuffer;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(2400 + (pitchOffset % 4) * 220, now);
-    filter.Q.setValueAtTime(1.4, now);
-
-    const noiseGain = audioCtx.createGain();
-    noiseGain.gain.setValueAtTime(0.075, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
-
-    noise.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(audioCtx.destination);
-    noise.start(now);
-    noise.stop(now + 0.02);
-  } catch {
-    return;
-  }
+  playGlobalMechanicalClick(pitchOffset, isMuted);
 }
 
 function createStageFloorTexture(maxAnisotropy) {
@@ -837,6 +780,7 @@ function createPawTexture() {
  *   soundLabel: HTMLElement,
  *   getDict: () => Record<string, any>,
  *   onHighlightSpecialty?: (index: number|null) => void,
+ *   onAccentChange?: (accent: { hex: string, rgb: string }) => void,
  *   onAudioToggle?: (muted: boolean) => void
  * }} opts
  */
@@ -855,15 +799,19 @@ export function initKeyboard3D(opts) {
     soundLabel,
     getDict,
     onHighlightSpecialty,
+    onAccentChange,
     onAudioToggle,
   } = opts;
 
   if (!stageEl || !canvas) {
     return {
       syncLanguage: () => {},
-      toggleMute: () => false,
-      isMuted: () => false,
+      toggleMute: () => isSoundMuted(),
+      isMuted: () => isSoundMuted(),
       focusSpecialty: () => {},
+      navigateByDelta: () => {},
+      pressCurrentKey: () => {},
+      isInteractive: () => false,
     };
   }
 
@@ -875,8 +823,6 @@ export function initKeyboard3D(opts) {
       renderer.render(scene, camera);
     }
   });
-
-  let isMuted = false;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
@@ -1213,6 +1159,10 @@ export function initKeyboard3D(opts) {
     hudEl.style.borderColor = entry ? `rgba(${active.glowRgb}, 0.5)` : 'rgba(255, 255, 255, 0.1)';
     stageEl.style.setProperty('--stage-glow', active.glowRgb);
 
+    if (typeof onAccentChange === 'function') {
+      onAccentChange({ hex: active.glowHex, rgb: active.glowRgb });
+    }
+
     if (typeof onHighlightSpecialty === 'function') {
       onHighlightSpecialty(shouldHighlightCard && entry ? entry.skill.specialtyIndex : null);
     }
@@ -1230,7 +1180,7 @@ export function initKeyboard3D(opts) {
     pawTapTimer = 0.16;
     spawnShockwave(entry);
     if (playSound) {
-      playMechanicalClick(entry.index, isMuted);
+      playMechanicalClick(entry.index);
     }
     updateHud(entry, true);
 
@@ -1243,14 +1193,19 @@ export function initKeyboard3D(opts) {
 
   function updateSoundUi() {
     const dict = getDict();
-    soundToggleBtn.classList.toggle('is-muted', isMuted);
-    soundToggleBtn.setAttribute('aria-pressed', String(isMuted));
-    soundToggleBtn.setAttribute('aria-label', isMuted ? dict.skills.soundOffAria : dict.skills.soundOnAria);
-    soundToggleBtn.title = isMuted ? dict.skills.soundOffLabel : dict.skills.soundOnLabel;
-    soundIconOn.classList.toggle('is-hidden', isMuted);
-    soundIconOff.classList.toggle('is-hidden', !isMuted);
-    soundLabel.textContent = isMuted ? dict.skills.soundOffLabel : dict.skills.soundOnLabel;
+    const muted = isSoundMuted();
+    soundToggleBtn.classList.toggle('is-muted', muted);
+    soundToggleBtn.setAttribute('aria-pressed', String(muted));
+    soundToggleBtn.setAttribute('aria-label', muted ? dict.skills.soundOffAria : dict.skills.soundOnAria);
+    soundToggleBtn.title = muted ? dict.skills.soundOffLabel : dict.skills.soundOnLabel;
+    soundIconOn.classList.toggle('is-hidden', muted);
+    soundIconOff.classList.toggle('is-hidden', !muted);
+    soundLabel.textContent = muted ? dict.skills.soundOffLabel : dict.skills.soundOnLabel;
   }
+
+  const unsubscribeSound = onSoundStateChange(() => {
+    updateSoundUi();
+  });
 
   function syncKeyTextures() {
     const keyLabels = getDict().skills.keyLabels || {};
@@ -1349,6 +1304,26 @@ export function initKeyboard3D(opts) {
     ArrowRight: [0, 1],
   };
 
+  function navigateByDelta(dRow, dCol) {
+    const baseEntry = currentHudEntry || keys[0];
+    const baseIdx = baseEntry ? baseEntry.index : 0;
+    const curRow = Math.floor(baseIdx / 5);
+    const curCol = baseIdx % 5;
+    const nextRow = (curRow + dRow + 4) % 4;
+    const nextCol = (curCol + dCol + 5) % 5;
+    const nextEntry = keys[nextRow * 5 + nextCol];
+    if (nextEntry) {
+      triggerKeyPress(nextEntry, { playSound: true });
+    }
+  }
+
+  function pressCurrentKey() {
+    const target = currentHudEntry || keys[0];
+    if (target) {
+      triggerKeyPress(target, { playSound: true });
+    }
+  }
+
   window.addEventListener('keydown', (event) => {
     if (shouldIgnoreShortcut(event)) return;
 
@@ -1358,16 +1333,7 @@ export function initKeyboard3D(opts) {
 
       event.preventDefault();
       const [dRow, dCol] = ARROW_DELTAS[event.key];
-      const baseEntry = currentHudEntry || keys[0];
-      const baseIdx = baseEntry ? baseEntry.index : 0;
-      const curRow = Math.floor(baseIdx / 5);
-      const curCol = baseIdx % 5;
-      const nextRow = (curRow + dRow + 4) % 4;
-      const nextCol = (curCol + dCol + 5) % 5;
-      const nextEntry = keys[nextRow * 5 + nextCol];
-      if (nextEntry) {
-        triggerKeyPress(nextEntry, { playSound: true });
-      }
+      navigateByDelta(dRow, dCol);
       return;
     }
 
@@ -1390,15 +1356,11 @@ export function initKeyboard3D(opts) {
   });
 
   function toggleMute() {
-    isMuted = !isMuted;
-    updateSoundUi();
-    if (!isMuted) {
-      playMechanicalClick(2, false);
-    }
+    const muted = toggleSoundMute();
     if (typeof onAudioToggle === 'function') {
-      onAudioToggle(isMuted);
+      onAudioToggle(muted);
     }
-    return isMuted;
+    return muted;
   }
 
   soundToggleBtn.addEventListener('click', (event) => {
@@ -1409,7 +1371,7 @@ export function initKeyboard3D(opts) {
   const clock = new THREE.Clock();
 
   function animate() {
-    if (!isStageVisible || document.hidden) {
+    if (!isStageVisible || document.visibilityState === 'hidden') {
       rafId = null;
       return;
     }
@@ -1563,7 +1525,7 @@ export function initKeyboard3D(opts) {
   }
 
   function startRenderLoop() {
-    if (rafId !== null || !isStageVisible || document.hidden) return;
+    if (rafId !== null || !isStageVisible || document.visibilityState === 'hidden') return;
     clock.getDelta();
     rafId = requestAnimationFrame(animate);
   }
@@ -1592,7 +1554,7 @@ export function initKeyboard3D(opts) {
   stageVisibilityObserver.observe(stageEl);
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
+    if (document.visibilityState === 'hidden') {
       stopRenderLoop();
     } else if (isStageVisible) {
       startRenderLoop();
@@ -1601,16 +1563,9 @@ export function initKeyboard3D(opts) {
 
   window.addEventListener('pagehide', () => {
     stopRenderLoop();
+    unsubscribeSound();
     stageVisibilityObserver.disconnect();
     stageObserver.disconnect();
-    if (audioCtx && typeof audioCtx.close === 'function') {
-      try {
-        audioCtx.close();
-      } catch {
-        void 0;
-      }
-      audioCtx = null;
-    }
     for (const entry of keys) {
       entry.topMat.map?.dispose();
       entry.topMat.dispose();
@@ -1659,12 +1614,15 @@ export function initKeyboard3D(opts) {
       updateHud(currentHudEntry, Boolean(hoveredEntry || stickyEntry));
     },
     toggleMute,
-    isMuted: () => isMuted,
+    isMuted: () => isSoundMuted(),
     focusSpecialty(specialtyIndex) {
       const match = keys.find((entry) => entry.skill.specialtyIndex === specialtyIndex);
       if (match) {
         triggerKeyPress(match, { playSound: false });
       }
     },
+    navigateByDelta,
+    pressCurrentKey,
+    isInteractive: () => isStageInteractive,
   };
 }

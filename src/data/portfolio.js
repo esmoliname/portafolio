@@ -84,17 +84,17 @@ export const KEYBOARD_SKILLS = [
 
 /**
  * 8 technical specialties (cards 01-08) synchronized with the 3D keyboard.
- * @type {Array<{index: number, code: string, titleKey: string, descKey: string}>}
+ * @type {Array<{index: number, code: string, titleKey: string, descKey: string, themeAccent: string, themeAccentRgb: string}>}
  */
 export const SPECIALTIES = [
-  { index: 1, code: '01', titleKey: 'skills.specialties.s1Title', descKey: 'skills.specialties.s1Desc' },
-  { index: 2, code: '02', titleKey: 'skills.specialties.s2Title', descKey: 'skills.specialties.s2Desc' },
-  { index: 3, code: '03', titleKey: 'skills.specialties.s3Title', descKey: 'skills.specialties.s3Desc' },
-  { index: 4, code: '04', titleKey: 'skills.specialties.s4Title', descKey: 'skills.specialties.s4Desc' },
-  { index: 5, code: '05', titleKey: 'skills.specialties.s5Title', descKey: 'skills.specialties.s5Desc' },
-  { index: 6, code: '06', titleKey: 'skills.specialties.s6Title', descKey: 'skills.specialties.s6Desc' },
-  { index: 7, code: '07', titleKey: 'skills.specialties.s7Title', descKey: 'skills.specialties.s7Desc' },
-  { index: 8, code: '08', titleKey: 'skills.specialties.s8Title', descKey: 'skills.specialties.s8Desc' },
+  { index: 1, code: '01', titleKey: 'skills.specialties.s1Title', descKey: 'skills.specialties.s1Desc', themeAccent: '#a855f7', themeAccentRgb: '168, 85, 247' },
+  { index: 2, code: '02', titleKey: 'skills.specialties.s2Title', descKey: 'skills.specialties.s2Desc', themeAccent: '#facc15', themeAccentRgb: '250, 204, 21' },
+  { index: 3, code: '03', titleKey: 'skills.specialties.s3Title', descKey: 'skills.specialties.s3Desc', themeAccent: '#c084fc', themeAccentRgb: '192, 132, 252' },
+  { index: 4, code: '04', titleKey: 'skills.specialties.s4Title', descKey: 'skills.specialties.s4Desc', themeAccent: '#38bdf8', themeAccentRgb: '56, 189, 248' },
+  { index: 5, code: '05', titleKey: 'skills.specialties.s5Title', descKey: 'skills.specialties.s5Desc', themeAccent: '#10b981', themeAccentRgb: '16, 185, 129' },
+  { index: 6, code: '06', titleKey: 'skills.specialties.s6Title', descKey: 'skills.specialties.s6Desc', themeAccent: '#38bdf8', themeAccentRgb: '56, 189, 248' },
+  { index: 7, code: '07', titleKey: 'skills.specialties.s7Title', descKey: 'skills.specialties.s7Desc', themeAccent: '#8b5cf6', themeAccentRgb: '139, 92, 246' },
+  { index: 8, code: '08', titleKey: 'skills.specialties.s8Title', descKey: 'skills.specialties.s8Desc', themeAccent: '#6366f1', themeAccentRgb: '99, 102, 241' },
 ];
 
 /**
@@ -319,7 +319,7 @@ export const IMPACT = [
 /**
  * 6 production & technical systems.
  * Only verified public URLs are included; pending links & screenshots stay `null`.
- * @type {Array<{id: string, titleKey: string, categoryKey: string, descKey: string, statusKey: string, statusTone: string, categories: string[], techStack: string[], attributeKeys: string[], repoUrl: string|null, liveUrl: string|null, image: string|null, visualType: string, defaultTopic: string}>}
+ * @type {Array<{id: string, titleKey: string, categoryKey: string, descKey: string, statusKey: string, statusTone: string, themeAccent: string, themeAccentRgb: string, categories: string[], techStack: string[], attributeKeys: string[], repoUrl: string|null, liveUrl: string|null, image: string|null, visualType: string, defaultTopic: string}>}
  */
 export const PROJECTS = [
   {
@@ -329,6 +329,8 @@ export const PROJECTS = [
     descKey: 'projects.p1Desc',
     statusKey: 'projects.p1Status',
     statusTone: 'status-emerald',
+    themeAccent: '#6366f1',
+    themeAccentRgb: '99, 102, 241',
     categories: ['fullstack', 'security'],
     techStack: ['Vue 3', 'JavaScript'],
     attributeKeys: ['projects.attrs.zeroTrust', 'projects.attrs.bookingsPdf'],
@@ -345,6 +347,8 @@ export const PROJECTS = [
     descKey: 'projects.p2Desc',
     statusKey: 'projects.p2Status',
     statusTone: 'status-indigo',
+    themeAccent: '#8b5cf6',
+    themeAccentRgb: '139, 92, 246',
     categories: ['ai', 'fullstack'],
     techStack: ['Next.js', 'TypeScript'],
     attributeKeys: ['projects.attrs.b2bMultilingual', 'projects.attrs.liquidGlass'],
@@ -361,6 +365,8 @@ export const PROJECTS = [
     descKey: 'projects.p3Desc',
     statusKey: 'projects.p3Status',
     statusTone: 'status-emerald',
+    themeAccent: '#38bdf8',
+    themeAccentRgb: '56, 189, 248',
     categories: ['ai', 'fullstack'],
     techStack: ['FastAPI', 'Vue 3', 'Three.js', 'Python'],
     attributeKeys: ['projects.attrs.realtime3d', 'projects.attrs.trendAnalytics'],
@@ -377,6 +383,8 @@ export const PROJECTS = [
     descKey: 'projects.p4Desc',
     statusKey: 'projects.p4Status',
     statusTone: 'status-violet',
+    themeAccent: '#10b981',
+    themeAccentRgb: '16, 185, 129',
     categories: ['ai', 'fullstack'],
     techStack: ['Next.js', 'Gemini Vision'],
     attributeKeys: ['projects.attrs.agriDiagnostics', 'projects.attrs.earlyResponse'],
@@ -393,6 +401,8 @@ export const PROJECTS = [
     descKey: 'projects.p5Desc',
     statusKey: 'projects.p5Status',
     statusTone: 'status-indigo',
+    themeAccent: '#a78bfa',
+    themeAccentRgb: '167, 139, 250',
     categories: ['ai', 'security'],
     techStack: ['Python', 'Git'],
     attributeKeys: ['projects.attrs.appsecAudit', 'projects.attrs.gitRollback'],
@@ -409,6 +419,8 @@ export const PROJECTS = [
     descKey: 'projects.p6Desc',
     statusKey: 'projects.p6Status',
     statusTone: 'status-emerald',
+    themeAccent: '#f59e0b',
+    themeAccentRgb: '245, 158, 11',
     categories: ['ai', 'fullstack'],
     techStack: ['Laravel', 'Next.js'],
     attributeKeys: ['projects.attrs.ecommerce', 'projects.attrs.aiWorkflows'],

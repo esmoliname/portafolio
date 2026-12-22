@@ -58,6 +58,21 @@
           <span>GitHub</span>
         </a>
 
+        <button type="button" id="nav-sound-btn" class="nav-sound-btn" aria-pressed="false"
+          aria-label="Silenciar efectos de sonido" title="Sonido activo">
+          <svg id="nav-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <svg id="nav-sound-off" class="is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+
         <button type="button" id="cmd-palette-btn" class="cmd-trigger" aria-label="Abrir paleta de comandos rápida"
           data-i18n-aria="nav.cmdAria">
           <kbd>⌘K</kbd>
@@ -72,6 +87,33 @@
       </nav>
     </div>
   </header>
+
+  <nav id="section-rail" class="section-rail" aria-label="Navegación lateral por secciones" data-i18n-aria="nav.railAria">
+    <a href="#about" class="rail-item is-active" data-rail-section="about" aria-current="location">
+      <span class="rail-label" data-i18n="nav.about">Sobre mí</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#skills" class="rail-item" data-rail-section="skills">
+      <span class="rail-label" data-i18n="nav.skills">Habilidades</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#experience" class="rail-item" data-rail-section="experience">
+      <span class="rail-label" data-i18n="nav.experience">Trayectoria</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#ventures" class="rail-item" data-rail-section="ventures">
+      <span class="rail-label" data-i18n="nav.ventures">Impacto</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#projects" class="rail-item" data-rail-section="projects">
+      <span class="rail-label" data-i18n="nav.projects">Proyectos</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+    <a href="#contact" class="rail-item" data-rail-section="contact">
+      <span class="rail-label" data-i18n="nav.contact">Contacto</span>
+      <span class="rail-indicator" aria-hidden="true"></span>
+    </a>
+  </nav>
 
   <main>
     <section id="about" class="section about-section">
@@ -207,7 +249,10 @@
 
       <div class="certs-block reveal">
         <div class="certs-header">
-          <h3 class="subsection-label" data-i18n="experience.certsTitle">Certificaciones y formación técnica</h3>
+          <div class="certs-header-meta">
+            <h3 class="subsection-label" data-i18n="experience.certsTitle">Certificaciones y formación técnica</h3>
+            <p class="certs-summary" data-i18n="experience.certsSummary">6 credenciales verificables en LinkedIn</p>
+          </div>
           <a id="certs-linkedin-link" class="certs-linkedin-link"
             href="https://www.linkedin.com/in/esteban-molina-meza-63b6072b6/" target="_blank" rel="noreferrer"
             data-i18n="experience.certsLinkedinCta">
@@ -245,25 +290,47 @@
         </p>
       </header>
 
-      <div id="project-filters" class="project-filters segmented-control reveal" role="tablist"
-        aria-label="Filtros de proyectos" data-i18n-aria="projects.filtersAria">
-        <span class="segmented-indicator" aria-hidden="true"></span>
-        <button type="button" class="filter-tab segmented-option is-active" data-filter="all" role="tab"
-          aria-selected="true" data-i18n="projects.filters.all">
-          Todos
-        </button>
-        <button type="button" class="filter-tab segmented-option" data-filter="ai" role="tab" aria-selected="false"
-          data-i18n="projects.filters.ai">
-          IA y Agentes
-        </button>
-        <button type="button" class="filter-tab segmented-option" data-filter="fullstack" role="tab"
-          aria-selected="false" data-i18n="projects.filters.fullstack">
-          Full-Stack y 3D
-        </button>
-        <button type="button" class="filter-tab segmented-option" data-filter="security" role="tab"
-          aria-selected="false" data-i18n="projects.filters.security">
-          Seguridad
-        </button>
+      <div class="projects-toolbar reveal">
+        <div id="project-filters" class="project-filters segmented-control" role="tablist"
+          aria-label="Filtros de proyectos" data-i18n-aria="projects.filtersAria">
+          <span class="segmented-indicator" aria-hidden="true"></span>
+          <button type="button" class="filter-tab segmented-option is-active" data-filter="all" role="tab"
+            aria-selected="true" data-i18n="projects.filters.all">
+            Todos
+          </button>
+          <button type="button" class="filter-tab segmented-option" data-filter="ai" role="tab" aria-selected="false"
+            data-i18n="projects.filters.ai">
+            IA y Agentes
+          </button>
+          <button type="button" class="filter-tab segmented-option" data-filter="fullstack" role="tab"
+            aria-selected="false" data-i18n="projects.filters.fullstack">
+            Full-Stack y 3D
+          </button>
+          <button type="button" class="filter-tab segmented-option" data-filter="security" role="tab"
+            aria-selected="false" data-i18n="projects.filters.security">
+            Seguridad
+          </button>
+        </div>
+
+        <div id="project-view-switcher" class="project-view-switcher segmented-control" role="group"
+          aria-label="Cambiar vista de proyectos" data-i18n-aria="projects.viewSwitcherAria">
+          <span class="segmented-indicator" aria-hidden="true"></span>
+          <button type="button" class="view-mode-btn segmented-option is-active" data-view-mode="showcase"
+            aria-pressed="true" data-i18n="projects.viewShowcase">
+            Vitrina
+          </button>
+          <button type="button" class="view-mode-btn segmented-option" data-view-mode="grid" aria-pressed="false"
+            data-i18n="projects.viewGrid">
+            Cuadrícula
+          </button>
+        </div>
+      </div>
+
+      <div id="project-showcase" class="project-showcase reveal" role="region" tabindex="0"
+        aria-label="Vitrina destacada de proyectos" data-i18n-aria="projects.showcaseAria">
+        <div id="showcase-stage" class="showcase-stage"></div>
+        <div id="showcase-strip" class="showcase-strip" role="listbox"
+          aria-label="Selector de proyectos en vitrina" data-i18n-aria="projects.showcaseStripAria"></div>
       </div>
 
       <div id="projects-grid" class="projects-grid reveal"></div>
