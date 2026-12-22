@@ -1,81 +1,82 @@
 /**
- * src/ui/toast.js — Notificación minimalista tipo pill / Dynamic Island.
- * Aria-live="polite" para lectores de pantalla.
- * Auto-desispués de 5 segundos; opcional `duration`.
- *
- * Uso:
- *   import { showToast } from './ui/toast.js';
- *   showToast({ title: 'Copiado', subtitle: 'Correo en portapapeles', duration: 3000 });
- *   showToast({ title: 'Audio activado', type: 'success' }); // dura 2s automático
+ * src/ui/toast.js — Dynamic Island style notification pill.
+ * Positioned below the floating navbar, accessible via aria-live="polite".
  */
-let toastTimer = null;
-const toastContainerSelector = '.js-toast-container';
 
-function createToastContainer() {
-  if (document.querySelector(toastContainerSelector)) return;
-  const container = document.createElement('div');
-  container.className = 'js-toast-container';
-  container.setAttribute('role', 'status');
-  container.setAttribute('aria-live', 'polite');
-  container.style.cssText = `
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    pointer-events: none;
-  `;
-  document.body.appendChild(container);
-  return container;
+const CONTAINER_SELECTOR = '.dynamic-toast-host';
+let activeTimer = null;
+
+function ensureToastHost() {
+  if (typeof document === 'undefined') return null;
+  let host = document.querySelector(CONTAINER_SELECTOR);
+  if (!host) {
+    host = document.createElement('div');
+    host.className = 'dynamic-toast-host';
+    host.setAttribute('role', 'status');
+    host.setAttribute('aria-live', 'polite');
+    host.setAttribute('aria-atomic', 'true');
+    document.body.appendChild(host);
+  }
+  return host;
 }
 
-function showToast({ title, subtitle, type = 'info', duration = 5000 }) {
-  const container = createToastContainer();
-  const toast = document.createElement('div');
-  toast.style.cssText = `
-    background: rgba(0,0,0,0.75);
-    color: #fff;
-    padding: 10px 14px;
-    border-radius: 9999px;
-    font-size: 13px;
-    line-height: 1.4;
-    min-width: 200px;
-    max-width: 320px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-    backdrop-filter: blur(4px);
-    animation: toastIn 0.25s ease-out;
-  `;
+/**
+ * Show a transient top-center pill notification.
+ * @param {{title: string, subtitle?: string, type?: 'info'|'success'|'warning'|'error', duration?: number}} options
+ */
+export function showToast({ title, subtitle = '', type = 'info', duration = 3200 } = {}) {
+  const host = ensureToastHost();
+  if (!host || !title) return;
 
-  // Ícono/tipo visual rápido
-  const icons = {
-    info: 'ℹ️',
-    success: '✅',
-    warning: '⚠️',
-    error: '❌',
-  };
-  const icon = icons[type] || icons.info;
+  if (activeTimer) {
+    clearTimeout(activeTimer);
+    activeTimer = null;
+  }
 
-  toast.innerHTML = `<strong>${icon}</strong> ${title}${subtitle ? `<br><small>${subtitle}</small>` : ''}`;
-  container.appendChild(toast);
+  host.innerHTML = '';
 
-  // Auto-close
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    try { toast.remove(); } catch (_) {}
-  }, duration);
+  const pill = document.createElement('div');
+  pill.className = `dynamic-toast is-${type}`;
 
-  // Retirar también si el usuario hace click fuera (opcional)
-  toast.addEventListener('click', () => {
-    clearTimeout(toastTimer);
-    try { toast.remove(); } catch (_) {}
+  const dot = document.createElement('span');
+  dot.className = 'dynamic-toast-dot';
+  dot.setAttribute('aria-hidden', 'true');
+
+  const body = document.createElement('div');
+  body.className = 'dynamic-toast-body';
+
+  const titleEl = document.createElement('strong');
+  titleEl.className = 'dynamic-toast-title';
+  titleEl.textContent = title;
+  body.appendChild(titleEl);
+
+  if (subtitle) {
+    const subEl = document.createElement('span');
+    subEl.className = 'dynamic-toast-sub';
+    subEl.textContent = subtitle;
+    body.appendChild(subEl);
+  }
+
+  pill.append(dot, body);
+  host.appendChild(pill);
+
+  requestAnimationFrame(() => {
+    pill.classList.add('is-visible');
   });
-}
 
-export { showToast };
+  const dismiss = () => {
+    if (activeTimer) {
+      clearTimeout(activeTimer);
+      activeTimer = null;
+    }
+    pill.classList.remove('is-visible');
+    setTimeout(() => {
+      if (pill.parentNode === host) {
+        host.removeChild(pill);
+      }
+    }, 220);
+  };
 
-// Inicializar container al importarse (idempotente)
-if (typeof window !== 'undefined') {
-  createToastContainer();
+  pill.addEventListener('click', dismiss);
+  activeTimer = setTimeout(dismiss, duration);
 }
